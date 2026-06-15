@@ -9,7 +9,11 @@
 "use client";
 
 import { UserButton } from "@clerk/nextjs";
+<<<<<<< Updated upstream
 import { Leaf, History, Waves, Sprout, ListTree, Bird, Sun, Moon, HeartHandshake } from "lucide-react";
+=======
+import { Leaf, MessageCircle, Waves, Sprout, ListTree, Bird, Sun, Moon, HeartHandshake, RotateCcw } from "lucide-react";
+>>>>>>> Stashed changes
 import type { LucideIcon } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import type { PanelKey } from "./GardenShell";
@@ -36,6 +40,7 @@ export function GardenTopNav({
   onToggleNight,
   onOpenBirds,
   birdDot = false,
+  onReplayTutorial,
 }: {
   active: PanelKey;
   onSelect: (key: PanelKey) => void;
@@ -43,6 +48,8 @@ export function GardenTopNav({
   onToggleNight: () => void;
   onOpenBirds: () => void;
   birdDot?: boolean;
+  /** Replays the guided tour. Rendered as an icon in the control cluster. */
+  onReplayTutorial?: () => void;
 }) {
   const reduceMotion = useReducedMotion();
   return (
@@ -72,6 +79,18 @@ export function GardenTopNav({
       <span className="garden-topbar-spacer" />
 
       <div className="garden-topbar-right">
+        {onReplayTutorial && (
+          <button
+            type="button"
+            className="garden-icon-pill"
+            onClick={onReplayTutorial}
+            aria-label="Заавар дахин үзэх"
+            title="Заавар дахин үзэх"
+          >
+            <RotateCcw size={17} strokeWidth={2.2} aria-hidden />
+          </button>
+        )}
+
         <button
           type="button"
           className="garden-icon-pill"

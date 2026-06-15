@@ -319,8 +319,16 @@ export function GardenScene({
   // Idle hint — fires after 5 s of no interaction once data is loaded
   const scheduleIdle = useCallback(() => {
     if (idleTimer.current) clearTimeout(idleTimer.current);
+    if (hideTimer.current) clearTimeout(hideTimer.current);
     idleTimer.current = setTimeout(() => {
-      setIdleHint((flowers?.length ?? 0) === 0 ? "empty" : "explore");
+      const empty = (flowers?.length ?? 0) === 0;
+      setIdleHint(empty ? "empty" : "explore");
+      // The "explore" hint is pure guidance, so let it fade on its own when
+      // the user just sits still — no point in it lingering. The empty-garden
+      // hint is an actionable CTA, so it stays until the user acts on it.
+      if (!empty) {
+        hideTimer.current = setTimeout(() => setIdleHint(null), 4500);
+      }
     }, 5000);
   }, [flowers?.length]);
 
@@ -329,6 +337,7 @@ export function GardenScene({
     scheduleIdle();
     return () => {
       if (idleTimer.current) clearTimeout(idleTimer.current);
+      if (hideTimer.current) clearTimeout(hideTimer.current);
     };
   }, [loading, scheduleIdle]);
 
@@ -340,6 +349,7 @@ export function GardenScene({
   const [activeFilter, setActiveFilter] = useState("all");
   const [idleHint, setIdleHint] = useState<"explore" | "empty" | null>(null);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const time = nightMode ? TIME_PRESETS[1] : TIME_PRESETS[0];
 
   // DOM refs
@@ -758,26 +768,39 @@ export function GardenScene({
         </div>
 
         <div className="garden-filter-bar">
-          {FILTERS.map((f) => (
-            <button
-              key={f.key}
-              type="button"
-              className={
-                "garden-filter-pill" + (activeFilter === f.key ? " active" : "")
-              }
-              onClick={() => setActiveFilter(f.key)}
-            >
-              <span
-                className="garden-filter-dot"
-                style={{
-                  background:
-                    f.color ??
-                    "conic-gradient(var(--g-lotus), var(--g-gold), var(--g-sage), var(--g-lavender), var(--g-lotus))",
-                }}
-              />
-              {f.label}
-            </button>
-          ))}
+          {FILTERS.map((f) => {
+            const isActive = activeFilter === f.key;
+            const dotColor =
+              f.color ??
+              "conic-gradient(var(--g-lotus), var(--g-gold), var(--g-sage), var(--g-lavender), var(--g-lotus))";
+            return (
+              <button
+                key={f.key}
+                type="button"
+                title={f.label}
+                aria-pressed={isActive}
+                className={"garden-filter-pill" + (isActive ? " active" : "")}
+                // Active chip is washed with its own category colour so the
+                // five EQ areas read as a soft, coloured set rather than five
+                // identical grey pills.
+                style={
+                  isActive && f.color
+                    ? {
+                        background: `${f.color}26`,
+                        boxShadow: `inset 0 0 0 1px ${f.color}66`,
+                      }
+                    : undefined
+                }
+                onClick={() => setActiveFilter(f.key)}
+              >
+                <span
+                  className="garden-filter-dot"
+                  style={{ background: dotColor }}
+                />
+                <span className="garden-filter-label">{f.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
     </motion.div>

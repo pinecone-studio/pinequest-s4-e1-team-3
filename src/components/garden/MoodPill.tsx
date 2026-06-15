@@ -181,19 +181,19 @@ export function MoodPill({
     <div style={{ position: "relative" }} data-tutorial-target="mood-tracker">
       <motion.button
         type="button"
-        className="garden-pill-btn"
+        className="garden-weather-icon"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        layout={!reduceMotion}
+        aria-label={`Цаг агаар: ${
+          today ? (WEATHER_PHRASES[today.weather] ?? "Цэлмэг тэнгэр") : "Цэлмэг тэнгэр"
+        }`}
+        title={
+          today ? (WEATHER_PHRASES[today.weather] ?? "Цэлмэг тэнгэр") : "Цэлмэг тэнгэр"
+        }
         animate={pulseControls}
       >
         <span aria-hidden>
           {today ? (WEATHER_EMOJI[today.weather] ?? "🌥️") : "🌥️"}
-        </span>
-        <span className="value">
-          {today
-            ? (WEATHER_PHRASES[today.weather] ?? "Цэлмэг тэнгэр")
-            : "Цэлмэг тэнгэр"}
         </span>
       </motion.button>
 
