@@ -33,8 +33,10 @@ import { GrowthStage } from "@prisma/client";
 import {
   buildExtractionPrompt,
   sanitizeExtraction,
+  EQ_DOMAIN_BY_FLOWER,
   type ExtractedMemory,
   type FullExtractionResult,
+  type FlowerKey,
 } from "@/lib/extractionPrompt";
 import {
   persistConversationEQSignal,
@@ -289,6 +291,8 @@ export async function runMemoryPipeline(conversationId: string): Promise<void> {
           userId,
           conversationId,
           flowerKey,
+          type: "FROM_CHAT",
+          eqComponent: EQ_DOMAIN_BY_FLOWER[flowerKey as FlowerKey] ?? null,
           title: mongolianTitle,
           description: mongolianDescription,
         },

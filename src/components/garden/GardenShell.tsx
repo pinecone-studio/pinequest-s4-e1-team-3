@@ -21,7 +21,7 @@ import { GardenScene } from "./GardenScene";
 import { PondPanel } from "./PondPanel";
 import { DeskChatPanel } from "./DeskChatPanel";
 import { WorkshopPanel } from "./WorkshopPanel";
-import { BirdMessagesPanel } from "./BirdMessagesPanel";
+import { GrowthPathPanel } from "./GrowthPathPanel";
 import { TaskTreePanel } from "./TaskTreePanel";
 import { ReflectionPanel } from "./ReflectionPanel";
 import { WeeklyCheckInBird } from "./WeeklyCheckInBird";
@@ -85,7 +85,6 @@ function GardenShellContent({
     string | undefined
   >();
   const [birdDot, setBirdDot] = useState(false);
-  const [birdRefetch, setBirdRefetch] = useState(0);
   const [gardenRefetch, setGardenRefetch] = useState(0);
   const [expectingTask, setExpectingTask] = useState(false);
   const [taskConversationId, setTaskConversationId] = useState<string | null>(
@@ -211,9 +210,9 @@ function GardenShellContent({
           if (!mounted) return;
           // Always refresh the garden scene's flower list when garden-update fires
           setGardenRefetch((n) => n + 1);
-          if (panelRef.current === "birds") {
-            setBirdRefetch((n) => n + 1);
-          } else {
+          // A new flower/task means Growth Path progress may have changed —
+          // nudge the bird icon unless its panel is already open.
+          if (panelRef.current !== "birds") {
             setBirdDot(true);
           }
         });
@@ -342,9 +341,7 @@ function GardenShellContent({
           />
         )}
       </AnimatePresence>
-      {panel === "birds" && (
-        <BirdMessagesPanel onClose={close} refetchSignal={birdRefetch} />
-      )}
+      {panel === "birds" && <GrowthPathPanel onClose={close} />}
       {panel === "tasks" && (
         <TaskTreePanel
           onClose={close}

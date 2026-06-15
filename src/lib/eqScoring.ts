@@ -57,6 +57,28 @@ export const AREA_SCORE_FIELD: Record<EQArea, string> = {
   SOCIAL_SKILLS: "socialSkillsScore",
 };
 
+// Inverse of EQ_DOMAIN_BY_FLOWER (extractionPrompt.ts) — the flower whose
+// session focus trains each Goleman area. Used to derive a DAILY task's
+// flowerKey from its eqComponent so Task-Tree coloring and the task-behavior
+// blend keep working without a separate mapping.
+export const FLOWER_BY_EQ_AREA: Record<EQArea, FlowerKey> = {
+  SELF_AWARENESS: "daisy",
+  SELF_REGULATION: "lavender",
+  MOTIVATION: "sunflower",
+  EMPATHY: "iris",
+  SOCIAL_SKILLS: "rose",
+};
+
+// Inverse of AREA_KEY — resolve the EQArea enum from its camelCase AreaKey
+// (e.g. CombinedEQProfile.currentSuggestedFocus).
+export const EQ_AREA_BY_KEY: Record<AreaKey, EQArea> = {
+  selfAwareness: "SELF_AWARENESS",
+  selfRegulation: "SELF_REGULATION",
+  motivation: "MOTIVATION",
+  empathy: "EMPATHY",
+  socialSkills: "SOCIAL_SKILLS",
+};
+
 // Short, non-clinical coaching hint per area (used in the combined profile
 // log). English, internal-only — not shown to the user.
 const COACHING_BY_AREA: Record<EQArea, string> = {

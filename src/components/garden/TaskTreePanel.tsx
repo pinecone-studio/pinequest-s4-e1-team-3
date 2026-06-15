@@ -9,8 +9,11 @@ type Task = {
   id: string;
   conversationId: string | null;
   flowerKey: string;
+  type?: "DAILY" | "FROM_CHAT";
+  eqComponent?: string | null;
   title: string;
   description: string;
+  checkInQuestion?: string | null;
   isCompleted: boolean;
   completedAt: string | null;
   createdAt: string;
@@ -232,11 +235,40 @@ function TaskDetail({
             fontSize: 13.5,
             color: "var(--g-ink-soft, #7a6e60)",
             lineHeight: 1.6,
-            marginBottom: 20,
+            marginBottom: task.checkInQuestion ? 12 : 20,
           }}
         >
           {task.description}
         </p>
+
+        {/* Check-in question (daily tasks) */}
+        {task.checkInQuestion && (
+          <div
+            style={{
+              display: "flex",
+              gap: 8,
+              padding: "10px 12px",
+              marginBottom: 20,
+              borderRadius: 12,
+              background: `${domain.color}14`,
+              border: `1px solid ${domain.color}30`,
+            }}
+          >
+            <span style={{ fontSize: 14, lineHeight: 1.5 }} aria-hidden>
+              💬
+            </span>
+            <p
+              style={{
+                fontSize: 12.5,
+                color: "var(--g-ink, #3a3228)",
+                lineHeight: 1.55,
+                margin: 0,
+              }}
+            >
+              {task.checkInQuestion}
+            </p>
+          </div>
+        )}
 
         {/* Mark done */}
         <button
@@ -266,6 +298,72 @@ function TaskDetail({
   );
 }
 
+// The Daily Task — pinned, larger, and visually distinct from the scattered
+// chat tasks. Uses its own art (/garden/dailyTask.png; falls back to the
+// memory-tree tag if that asset isn't present yet) plus a colored glow ring
+// and an always-visible "Өнөөдрийн даалгавар" ribbon.
+function DailyTaskTag({
+  task,
+  onSelect,
+}: {
+  task: Task;
+  onSelect: (task: Task) => void;
+}) {
+  const [hovered, setHovered] = useState(false);
+  const [artSrc, setArtSrc] = useState("/garden/dailyTask.png");
+  const domain = EQ_DOMAINS[task.flowerKey] ?? {
+    label: task.flowerKey,
+    icon: "🌿",
+    color: "#7a9e72",
+  };
+
+  return (
+    <button
+      type="button"
+      className="garden-memory-tag"
+      style={{
+        left: "50%",
+        top: "4%",
+        transform: "translateX(-50%)",
+        opacity: task.isCompleted ? 0.6 : 1,
+      }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setHovered(true)}
+      onBlur={() => setHovered(false)}
+      onClick={() => onSelect(task)}
+      aria-label={`Өнөөдрийн даалгавар: ${task.title}`}
+    >
+      <span
+        className="garden-memory-tag-art"
+        style={{ filter: `drop-shadow(0 6px 14px ${domain.color}aa)` }}
+      >
+        <Image
+          src={artSrc}
+          alt=""
+          fill
+          sizes="110px"
+          style={{ objectFit: "contain" }}
+          onError={() => setArtSrc("/garden/tag-memory-tree.png")}
+        />
+      </span>
+
+      <span className={"garden-memory-card" + (hovered ? " visible" : "")}>
+        <span
+          className="garden-memory-card-dot"
+          style={{ background: domain.color }}
+          aria-hidden
+        />
+        <span>
+          <span className="eyebrow">Өнөөдрийн даалгавар · {domain.label}</span>
+          <span className="content">{task.title}</span>
+          <span className="date">Дэлгэрэнгүйг үзэхийн тулд дарна уу</span>
+        </span>
+      </span>
+    </button>
+  );
+}
+
 export function TaskTreePanel({
   onClose,
   expectingTask = false,
@@ -278,6 +376,11 @@ export function TaskTreePanel({
   onTaskArrived?: () => void;
 }) {
   const { data, refetch } = useFetchJson<Task[]>("/api/tasks");
+  // Daily task is generated lazily on first fetch of the day (see
+  // /api/tasks/daily). It also appears in /api/tasks, so we render it from the
+  // dedicated fetch and exclude DAILY from the scattered chat-task tags below.
+  const { data: dailyTask, refetch: refetchDaily } =
+    useFetchJson<Task>("/api/tasks/daily");
   const [selected, setSelected] = useState<Task | null>(null);
 
   // Keep a stable ref to onTaskArrived so the effect doesn't need it as a dep
@@ -285,7 +388,9 @@ export function TaskTreePanel({
   onTaskArrivedRef.current = onTaskArrived;
 
   const allTasks = data ?? [];
-  const pending = allTasks.filter((t) => !t.isCompleted);
+  const pending = allTasks.filter(
+    (t) => !t.isCompleted && t.type !== "DAILY",
+  );
   const visible = pending.slice(0, 10);
   const queueCount = Math.max(0, pending.length - 10);
 
@@ -323,10 +428,12 @@ export function TaskTreePanel({
     });
     setSelected(null);
     refetch();
+    refetchDaily();
   }
 
-  const noteText =
-    visible.length > 0
+  const noteText = dailyTask
+    ? `Өнөөдрийн даалгавар бэлэн${visible.length > 0 ? ` · ярианаас ${visible.length}` : ""}`
+    : visible.length > 0
       ? `${visible.length} даалгавар ирсэн байна${queueCount > 0 ? ` · ${queueCount} хүлээгдэж байна` : ""}`
       : expectingTask
         ? "Таны шинэ даалгавар замдаа явж байна…"
@@ -339,10 +446,12 @@ export function TaskTreePanel({
       note={noteText}
       onClose={onClose}
       loading={data === null}
-      empty={data !== null && visible.length === 0 && !expectingTask}
+      empty={
+        data !== null && visible.length === 0 && !expectingTask && !dailyTask
+      }
       emptyLabel="Бүгд хийгдсэн — шинэ даалгавар ургуулахын тулд яриагаа үргэлжлүүлээрэй."
       overlay={
-        visible.length > 0 || expectingTask ? (
+        visible.length > 0 || expectingTask || dailyTask ? (
           <>
             {/* Tutorial anchor: frames the task tags for the spotlight (invisible). */}
             <div
@@ -356,6 +465,9 @@ export function TaskTreePanel({
                 pointerEvents: "none",
               }}
             />
+            {dailyTask && (
+              <DailyTaskTag task={dailyTask} onSelect={setSelected} />
+            )}
             {visible.map((task, i) => (
               <TaskTag
                 key={task.id}

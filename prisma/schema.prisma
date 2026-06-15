@@ -448,20 +448,39 @@ model MoodEntry {
 //  flowerKey: "daisy" | "lavender" | "sunflower" | "iris" | "rose"
 //  title:       short action label (≤ 10 words)
 //  description: what to do and why (1–2 sentences)
+//
+//  Two task types share this table (see TaskType):
+//    FROM_CHAT — generated when a conversation ends (the original behavior),
+//                tied to that conversation's content.
+//    DAILY     — the main guided habit of the day, generated from the user's
+//                weakest EQ area. One per user per day (scheduledFor = that day).
+//  eqComponent is the Goleman area the task trains; for DAILY tasks flowerKey
+//  is derived from it (FLOWER_BY_EQ_AREA) so existing Task-Tree coloring and
+//  task-behavior scoring keep working unchanged.
 // ============================================
+enum TaskType {
+  DAILY
+  FROM_CHAT
+}
+
 model Task {
-  id             String    @id @default(cuid())
-  userId         String
-  conversationId String?
-  flowerKey      String    // daisy | lavender | sunflower | iris | rose
-  title          String
-  description    String
-  isCompleted    Boolean   @default(false)
-  completedAt    DateTime?
-  createdAt      DateTime  @default(now())
+  id              String    @id @default(cuid())
+  userId          String
+  conversationId  String?
+  flowerKey       String    // daisy | lavender | sunflower | iris | rose
+  type            TaskType  @default(FROM_CHAT)
+  eqComponent     EQArea?   // Goleman area this task trains
+  title           String
+  description     String
+  checkInQuestion String?   // gentle reflection prompt shown after the task
+  isCompleted     Boolean   @default(false)
+  completedAt     DateTime?
+  scheduledFor    DateTime? // the day a DAILY task belongs to (start of day)
+  createdAt       DateTime  @default(now())
 
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   conversation Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
 
   @@index([userId])
+  @@index([userId, type, scheduledFor])
 }

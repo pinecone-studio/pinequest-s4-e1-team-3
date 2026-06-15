@@ -97,7 +97,8 @@ export function GardenTopNav({
           type="button"
           className="garden-icon-pill"
           onClick={onOpenBirds}
-          aria-label="Мэдэгдэл"
+          aria-label="Өсөлтийн зам"
+          title="Өсөлтийн зам"
           style={{ position: "relative" }}
         >
           <Bird size={20} strokeWidth={2} aria-hidden />
