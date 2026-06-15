@@ -50,6 +50,24 @@ function convTopic(c: ConvItem): string {
   return c.summary ?? c.firstMessage ?? "—";
 }
 
+// Friendly Mongolian date: relative for the last week, "M сарын D" otherwise,
+// with the year appended when it isn't the current one.
+function formatHistoryDate(iso: string): string {
+  const d = new Date(iso);
+  const now = new Date();
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate());
+  const diff = Math.round(
+    (day(now).getTime() - day(d).getTime()) / 86_400_000,
+  );
+  if (diff <= 0) return "Өнөөдөр";
+  if (diff === 1) return "Өчигдөр";
+  if (diff < 7) return `${diff} хоногийн өмнө`;
+  const base = `${d.getMonth() + 1} сарын ${d.getDate()}`;
+  return d.getFullYear() === now.getFullYear()
+    ? base
+    : `${d.getFullYear()} оны ${base}`;
+}
+
 // The five flower species, used for the history filter chips.
 const SPECIES_KEYS = ["daisy", "lavender", "sunflower", "iris", "rose"];
 
@@ -204,30 +222,32 @@ export function DeskChatPanel({
   const audioChunksRef = useRef<Blob[]>([]);
 
   // History panel — opens directly when reached from the top-nav History tab.
+  // Species filter is applied server-side (works across the whole history);
+  // the text search filters the already-loaded page client-side.
   const [showHistory, setShowHistory] = useState(startInHistory);
   const [historyConvs, setHistoryConvs] = useState<ConvItem[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
-  const [historyLoaded, setHistoryLoaded] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
-  // History search (by topic/preview text) + filter by flower species.
   const [historySearch, setHistorySearch] = useState("");
   const [speciesFilter, setSpeciesFilter] = useState<string | null>(null);
   const [showFilter, setShowFilter] = useState(false);
 
   const q = historySearch.trim().toLowerCase();
-  const filteredConvs = historyConvs.filter((c) => {
-    if (speciesFilter && c.flower.species.key !== speciesFilter) return false;
-    if (!q) return true;
-    const hay = [
-      c.firstMessage ?? "",
-      c.summary ?? "",
-      (c.tags ?? []).join(" "),
-      SPECIES_NAME_MN[c.flower.species.key] ?? c.flower.species.name,
-    ]
-      .join(" ")
-      .toLowerCase();
-    return hay.includes(q);
-  });
+  const filteredConvs = q
+    ? historyConvs.filter((c) =>
+        [
+          c.firstMessage ?? "",
+          c.summary ?? "",
+          (c.tags ?? []).join(" "),
+          SPECIES_NAME_MN[c.flower.species.key] ?? c.flower.species.name,
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(q),
+      )
+    : historyConvs;
 
   // Reset the "saved" state whenever we switch to a different conversation.
   useEffect(() => {
@@ -475,7 +495,6 @@ export function DeskChatPanel({
       }
       // 400 = already completed — treat as success (idempotent).
       setCompleted(true);
-      setHistoryLoaded(false);
       refetchFlowers();
     } catch {
       setError("Энэ яриаг хадгалж чадсангүй — дахин оролдоно уу.");
@@ -484,33 +503,61 @@ export function DeskChatPanel({
     }
   }
 
-  const loadHistory = useCallback(async () => {
-    if (historyLoaded) return;
+  // One page of history for the current species filter (server-side cursor
+  // pagination). `cursor` is the id of the last item already loaded.
+  const fetchHistoryPage = useCallback(
+    async (cursor: string | null) => {
+      const params = new URLSearchParams({ limit: "10" });
+      if (cursor) params.set("cursor", cursor);
+      if (speciesFilter) params.set("species", speciesFilter);
+      const r = await fetch(`/api/conversations?${params.toString()}`);
+      if (!r.ok) return { items: [] as ConvItem[], nextCursor: null };
+      return (await r.json()) as {
+        items: ConvItem[];
+        nextCursor: string | null;
+      };
+    },
+    [speciesFilter],
+  );
+
+  const reloadHistory = useCallback(async () => {
     setHistoryLoading(true);
     try {
-      const r = await fetch("/api/conversations");
-      if (r.ok) setHistoryConvs(await r.json());
-      setHistoryLoaded(true);
+      const { items, nextCursor: nc } = await fetchHistoryPage(null);
+      setHistoryConvs(items);
+      setNextCursor(nc);
     } finally {
       setHistoryLoading(false);
     }
-  }, [historyLoaded]);
+  }, [fetchHistoryPage]);
 
-  async function openHistory() {
-    const next = !showHistory;
-    setShowHistory(next);
-    if (next) loadHistory();
+  const loadMore = useCallback(async () => {
+    if (!nextCursor || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const { items, nextCursor: nc } = await fetchHistoryPage(nextCursor);
+      setHistoryConvs((prev) => [...prev, ...items]);
+      setNextCursor(nc);
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [nextCursor, loadingMore, fetchHistoryPage]);
+
+  function openHistory() {
+    setShowHistory((v) => !v);
   }
 
-  // Reached from the top-nav "Түүх" tab (on mount, or while the panel is
-  // already open) → show the history list and load it.
+  // Reached from the top-nav "Түүх" tab → show the history view.
   useEffect(() => {
-    if (startInHistory) {
-      setShowHistory(true);
-      loadHistory();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (startInHistory) setShowHistory(true);
   }, [startInHistory]);
+
+  // Load (or reload) page 1 whenever the history opens or the species filter
+  // changes — opening always fetches fresh, so new conversations show up.
+  useEffect(() => {
+    if (showHistory) reloadHistory();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showHistory, speciesFilter]);
 
   function switchToConversation(conv: ConvItem) {
     setOverrideConvId(conv.id);
@@ -613,94 +660,125 @@ export function DeskChatPanel({
 
           {showHistory ? (
             <div className="dc-history">
-              <p className="dc-history-head">Өмнөх ярианууд</p>
+              <div className="dc-history-sticky">
+                <p className="dc-history-head">Өмнөх ярианууд</p>
 
-              {/* Search (by topic) + species filter */}
-              <div
-                style={{
-                  display: "flex",
-                  gap: 8,
-                  padding: "0 16px 10px",
-                  alignItems: "center",
-                }}
-              >
-                <input
-                  value={historySearch}
-                  onChange={(e) => setHistorySearch(e.target.value)}
-                  placeholder="Сэдвээр хайх…"
-                  style={{
-                    flex: 1,
-                    border: "1px solid rgba(58,58,44,0.18)",
-                    background: "rgba(255,255,255,0.6)",
-                    borderRadius: 999,
-                    padding: "8px 14px",
-                    fontSize: 13,
-                    color: "#3a3228",
-                    fontFamily: "inherit",
-                    outline: "none",
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowFilter((v) => !v)}
-                  style={{
-                    flexShrink: 0,
-                    border: `1px solid ${showFilter || speciesFilter ? "rgba(154,168,127,0.6)" : "rgba(58,58,44,0.2)"}`,
-                    background:
-                      showFilter || speciesFilter
-                        ? "rgba(154,168,127,0.22)"
-                        : "rgba(255,255,255,0.5)",
-                    color: "#3a3228",
-                    borderRadius: 999,
-                    padding: "8px 14px",
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: "pointer",
-                    fontFamily: "inherit",
-                  }}
-                >
-                  ⚙ Шүүлт{speciesFilter ? " · 1" : ""}
-                </button>
-              </div>
-
-              {showFilter && (
+                {/* Search (by topic) + species filter */}
                 <div
                   style={{
                     display: "flex",
-                    flexWrap: "wrap",
-                    gap: 6,
-                    padding: "0 16px 12px",
+                    gap: 8,
+                    padding: "0 16px 10px",
+                    alignItems: "center",
                   }}
                 >
-                  {SPECIES_KEYS.map((key) => {
-                    const on = speciesFilter === key;
-                    return (
+                  <div style={{ position: "relative", flex: 1 }}>
+                    <input
+                      value={historySearch}
+                      onChange={(e) => setHistorySearch(e.target.value)}
+                      placeholder="Сэдвээр хайх…"
+                      style={{
+                        width: "100%",
+                        border: "1px solid rgba(58,58,44,0.18)",
+                        background: "rgba(255,255,255,0.7)",
+                        borderRadius: 999,
+                        padding: "8px 32px 8px 14px",
+                        fontSize: 13,
+                        color: "#3a3228",
+                        fontFamily: "inherit",
+                        outline: "none",
+                      }}
+                    />
+                    {historySearch && (
                       <button
-                        key={key}
                         type="button"
-                        onClick={() =>
-                          setSpeciesFilter((cur) => (cur === key ? null : key))
-                        }
+                        onClick={() => setHistorySearch("")}
+                        aria-label="Цэвэрлэх"
                         style={{
-                          border: `1px solid ${on ? "rgba(154,168,127,0.7)" : "rgba(58,58,44,0.18)"}`,
-                          background: on
-                            ? "rgba(154,168,127,0.3)"
-                            : "rgba(255,255,255,0.5)",
-                          color: "#3a3228",
-                          borderRadius: 999,
-                          padding: "5px 11px",
-                          fontSize: 12,
-                          fontWeight: on ? 700 : 500,
+                          position: "absolute",
+                          right: 8,
+                          top: "50%",
+                          transform: "translateY(-50%)",
+                          border: "none",
+                          background: "rgba(58,58,44,0.12)",
+                          color: "#6a6253",
+                          width: 20,
+                          height: 20,
+                          borderRadius: "50%",
                           cursor: "pointer",
-                          fontFamily: "inherit",
+                          fontSize: 13,
+                          lineHeight: 1,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
                         }}
                       >
-                        {SPECIES_NAME_MN[key] ?? key}
+                        ×
                       </button>
-                    );
-                  })}
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowFilter((v) => !v)}
+                    style={{
+                      flexShrink: 0,
+                      border: `1px solid ${showFilter || speciesFilter ? "rgba(154,168,127,0.6)" : "rgba(58,58,44,0.2)"}`,
+                      background:
+                        showFilter || speciesFilter
+                          ? "rgba(154,168,127,0.22)"
+                          : "rgba(255,255,255,0.5)",
+                      color: "#3a3228",
+                      borderRadius: 999,
+                      padding: "8px 14px",
+                      fontSize: 13,
+                      fontWeight: 600,
+                      cursor: "pointer",
+                      fontFamily: "inherit",
+                    }}
+                  >
+                    ⚙ Шүүлт{speciesFilter ? " · 1" : ""}
+                  </button>
                 </div>
-              )}
+
+                {showFilter && (
+                  <div
+                    style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      gap: 6,
+                      padding: "0 16px 12px",
+                    }}
+                  >
+                    {SPECIES_KEYS.map((key) => {
+                      const on = speciesFilter === key;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() =>
+                            setSpeciesFilter((cur) => (cur === key ? null : key))
+                          }
+                          style={{
+                            border: `1px solid ${on ? "rgba(154,168,127,0.7)" : "rgba(58,58,44,0.18)"}`,
+                            background: on
+                              ? "rgba(154,168,127,0.3)"
+                              : "rgba(255,255,255,0.5)",
+                            color: "#3a3228",
+                            borderRadius: 999,
+                            padding: "5px 11px",
+                            fontSize: 12,
+                            fontWeight: on ? 700 : 500,
+                            cursor: "pointer",
+                            fontFamily: "inherit",
+                          }}
+                        >
+                          {SPECIES_NAME_MN[key] ?? key}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
 
               {historyLoading ? (
                 <div className="dc-history-empty">
@@ -711,16 +789,16 @@ export function DeskChatPanel({
                   </span>
                 </div>
               ) : historyConvs.length === 0 ? (
-                <p className="dc-history-empty">Одоогоор өмнөх яриа алга.</p>
+                <p className="dc-history-empty">
+                  {speciesFilter
+                    ? "Энэ цэцгээр яриа алга."
+                    : "Одоогоор өмнөх яриа алга."}
+                </p>
               ) : filteredConvs.length === 0 ? (
                 <p className="dc-history-empty">Илэрц олдсонгүй.</p>
               ) : (
                 filteredConvs.map((conv) => {
-                  const d = new Date(conv.createdAt);
-                  const dateStr = d.toLocaleDateString("default", {
-                    month: "short",
-                    day: "numeric",
-                  });
+                  const dateStr = formatHistoryDate(conv.createdAt);
                   return (
                     <div
                       key={conv.id}
@@ -728,9 +806,12 @@ export function DeskChatPanel({
                       role="button"
                       tabIndex={0}
                       onClick={() => switchToConversation(conv)}
-                      onKeyDown={(e) =>
-                        e.key === "Enter" && switchToConversation(conv)
-                      }
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          switchToConversation(conv);
+                        }
+                      }}
                     >
                       <span
                         className="dc-history-dot"
@@ -804,6 +885,27 @@ export function DeskChatPanel({
                     </div>
                   );
                 })
+              )}
+              {nextCursor && !historyLoading && (
+                <button
+                  type="button"
+                  onClick={loadMore}
+                  disabled={loadingMore}
+                  style={{
+                    margin: "4px 16px 16px",
+                    padding: "9px 0",
+                    border: "1px solid rgba(58,58,44,0.16)",
+                    background: "rgba(255,255,255,0.55)",
+                    color: "#5a5345",
+                    borderRadius: 12,
+                    fontSize: 13,
+                    fontWeight: 600,
+                    cursor: loadingMore ? "default" : "pointer",
+                    fontFamily: "inherit",
+                  }}
+                >
+                  {loadingMore ? "Ачаалж байна…" : "Цааш үзэх"}
+                </button>
               )}
             </div>
           ) : (
