@@ -306,6 +306,29 @@
   flex: 0 0 9px;
 }
 
+/* Weather is shown as a single round icon (the forecast detail lives in
+   the dropdown). Matches the translucent "paper" feel of the bottom row. */
+.garden-weather-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(247, 241, 228, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 14px 36px rgba(40, 34, 18, 0.16);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.2s ease;
+}
+.garden-weather-icon:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 40px rgba(40, 34, 18, 0.22);
+}
+
 /* mood dropdown — opens upward off the trigger. The pill sits in the
    bottom-left stack, so anchor the dropdown's left edge to the button's
    left edge and let it grow rightward, where the screen has room
@@ -378,31 +401,49 @@
   padding: 7px;
   box-shadow: 0 14px 36px rgba(40, 34, 18, 0.16);
 }
+/* Inactive chips collapse to a single coloured dot; the active chip
+   expands to reveal its label and is washed with its category colour
+   (set inline). This reads as a soft, coloured set instead of five
+   identical grey pills — and stays compact on small screens. */
 .garden-filter-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 9px 17px;
+  gap: 0;
+  padding: 8px;
   border-radius: 999px;
   font-size: 12.5px;
   font-weight: 700;
   color: var(--g-ink-soft);
   white-space: nowrap;
-  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s, padding 0.2s;
 }
 .garden-filter-pill:hover {
   color: var(--g-ink);
+  background: rgba(58, 58, 44, 0.06);
 }
 .garden-filter-pill.active {
-  background: var(--g-ivory);
+  padding: 8px 14px 8px 9px;
   color: var(--g-ink);
-  box-shadow: 0 8px 20px rgba(40, 34, 18, 0.12);
 }
 .garden-filter-dot {
-  width: 9px;
-  height: 9px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
-  flex: 0 0 9px;
+  flex: 0 0 11px;
+  box-shadow: 0 1px 3px rgba(40, 34, 18, 0.25);
+}
+/* Label is hidden (zero-width) until its chip is active, then slides open. */
+.garden-filter-label {
+  max-width: 0;
+  margin-left: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-width 0.25s ease, opacity 0.18s ease, margin-left 0.25s ease;
+}
+.garden-filter-pill.active .garden-filter-label {
+  max-width: 180px;
+  margin-left: 8px;
+  opacity: 1;
 }
 
 /* horizontal scrubber that pans the garden illustration left/right (bottom-right) */
@@ -555,4 +596,118 @@
   0%   { box-shadow: 0 0 0 0 rgba(232,168,74,0.7); }
   70%  { box-shadow: 0 0 0 8px rgba(232,168,74,0); }
   100% { box-shadow: 0 0 0 0 rgba(232,168,74,0); }
+}
+
+/* ============================================
+   Small screens / touch — keep the SAME pannable garden world, just
+   make the floating chrome fit and let the scene be dragged by touch.
+   No layout swap: the painted world and all panels are unchanged.
+   ============================================ */
+@media (max-width: 720px) {
+  /* dvh so the iOS browser bar doesn't crop the scene/controls */
+  .garden-root {
+    height: 100dvh;
+  }
+
+  /* Let a finger drag the world horizontally without the browser
+     hijacking the gesture for scroll/zoom. */
+  .garden-scene {
+    touch-action: none;
+  }
+
+  /* ---- top bar: brand + a scrollable strip of icon-only nav pills ---- */
+  .garden-topbar {
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    gap: 8px;
+  }
+  .garden-brand {
+    flex: 0 0 auto;
+    font-size: 14px;
+    padding: 6px 12px 6px 8px;
+  }
+  .garden-brand-mark {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Panel navigation moves to the bottom tab bar, so hide the top pill nav.
+     Keep the brand (left) and the night/bird/account cluster (right). */
+  .garden-nav {
+    display: none;
+  }
+  .garden-topbar-right {
+    gap: 6px;
+  }
+  .garden-icon-pill {
+    width: 38px;
+    height: 38px;
+  }
+
+  .garden-welcome {
+    top: 62px;
+    left: 14px;
+    font-size: 15px;
+  }
+
+  /* ---- bottom controls: stack the mood pill over a scrollable filter strip,
+     lifted clear of the tab bar ---- */
+  .garden-bottom-row {
+    left: 12px;
+    right: 12px;
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .garden-filter-bar {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .garden-filter-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .garden-filter-pill {
+    flex: 0 0 auto;
+  }
+
+  /* idle hint sits above the bottom control stack */
+  .garden-hint {
+    bottom: 200px;
+  }
+}
+
+/* ---- mobile bottom tab bar (rendered by MobileTabBar) ---- */
+.garden-tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  background: var(--g-forest);
+  border-top: 1px solid rgba(247, 241, 228, 0.1);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.3);
+}
+.garden-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 9px 2px 8px;
+  color: var(--g-on-forest-soft);
+  transition: color 0.15s ease;
+}
+.garden-tab.active {
+  color: var(--g-gold);
+}
+.garden-tab-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
 }

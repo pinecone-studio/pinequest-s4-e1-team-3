@@ -18,6 +18,8 @@ import { AnimatePresence } from "framer-motion";
 import { useUser } from "@clerk/nextjs";
 import { GardenTopNav } from "./GardenTopNav";
 import { GardenScene } from "./GardenScene";
+import { MobileTabBar } from "./MobileTabBar";
+import { useIsMobile } from "@/hooks/useIsMobile";
 import { PondPanel } from "./PondPanel";
 import { DeskChatPanel } from "./DeskChatPanel";
 import { WorkshopPanel } from "./WorkshopPanel";
@@ -78,12 +80,16 @@ function GardenShellContent({
 }) {
   const [panel, setPanel] = useState<PanelKey>("garden");
   const [nightMode, setNightMode] = useState(false);
+<<<<<<< Updated upstream
   // When the chat panel is opened from the top-nav "Түүх" tab we show the
   // history list straight away; opening it from a flower shows the chat.
   const [notesStartHistory, setNotesStartHistory] = useState(false);
   // Forecast dropdown (MoodPill) open — the replay-tutorial button lifts above
   // the dropdown while it's open so the two don't overlap (bottom-left stack).
   const [moodOpen, setMoodOpen] = useState(false);
+=======
+  const isMobile = useIsMobile();
+>>>>>>> Stashed changes
   const [selectedFlowerId, setSelectedFlowerId] = useState<
     string | undefined
   >();
@@ -286,7 +292,6 @@ function GardenShellContent({
         onOpenFlowerChat={openFlowerChat}
         userName={userName}
         nightMode={nightMode}
-        onMoodOpenChange={setMoodOpen}
         // Tutorial: highlight the newly-planted flower in the garden
         tutorialFlowerId={
           tutorialActive && curTarget === "flower-planted"
@@ -313,6 +318,7 @@ function GardenShellContent({
         onToggleNight={() => setNightMode((n) => !n)}
         onOpenBirds={openBirds}
         birdDot={birdDot}
+        onReplayTutorial={!tutorialActive ? restartTutorial : undefined}
       />
 
       {panel === "workshop" && (
@@ -368,43 +374,11 @@ function GardenShellContent({
       )}
       {panel === "reflection" && <ReflectionPanel onClose={close} />}
 
-      {/* Replay the tutorial — sits just above the mood pill (bottom-left),
-          hidden while the tutorial is already running. */}
-      {!tutorialActive && (
-        <button
-          type="button"
-          onClick={restartTutorial}
-          title="Заавар дахин үзэх"
-          style={{
-            position: "fixed",
-            left: 28,
-            // Lift above the forecast dropdown while it's open so they don't overlap.
-            bottom: moodOpen ? 310 : 82,
-            zIndex: 30,
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 6,
-            background: "rgba(35,39,27,0.55)",
-            color: "rgba(247,241,228,0.92)",
-            border: "1px solid rgba(247,241,228,0.18)",
-            borderRadius: 999,
-            padding: "7px 13px",
-            fontSize: 12,
-            fontWeight: 600,
-            fontFamily: "'Mulish', system-ui, sans-serif",
-            letterSpacing: "0.02em",
-            cursor: "pointer",
-            backdropFilter: "blur(8px)",
-            WebkitBackdropFilter: "blur(8px)",
-            boxShadow: "0 6px 18px rgba(0,0,0,0.22)",
-            transition: "bottom 0.22s ease",
-          }}
-        >
-          <span aria-hidden style={{ fontSize: 13 }}>
-            ↻
-          </span>
-          Заавар дахин үзэх
-        </button>
+      {/* Mobile: bottom tab bar replaces the top-bar pill nav (hidden via
+          CSS on small screens). Only over the garden view so it doesn't sit
+          on top of an open full-screen panel. */}
+      {isMobile && panel === "garden" && (
+        <MobileTabBar active={panel} onSelect={setPanel} />
       )}
 
       <WeeklyCheckInBird needsOnboarding={needsOnboarding} />
