@@ -80,16 +80,13 @@ function GardenShellContent({
 }) {
   const [panel, setPanel] = useState<PanelKey>("garden");
   const [nightMode, setNightMode] = useState(false);
-<<<<<<< Updated upstream
   // When the chat panel is opened from the top-nav "Түүх" tab we show the
   // history list straight away; opening it from a flower shows the chat.
   const [notesStartHistory, setNotesStartHistory] = useState(false);
   // Forecast dropdown (MoodPill) open — the replay-tutorial button lifts above
   // the dropdown while it's open so the two don't overlap (bottom-left stack).
   const [moodOpen, setMoodOpen] = useState(false);
-=======
   const isMobile = useIsMobile();
->>>>>>> Stashed changes
   const [selectedFlowerId, setSelectedFlowerId] = useState<
     string | undefined
   >();
