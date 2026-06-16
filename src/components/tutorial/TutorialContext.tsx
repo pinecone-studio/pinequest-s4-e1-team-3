@@ -42,12 +42,16 @@ const TutorialContext = createContext<TutorialContextType | null>(null);
 export function TutorialProvider({
   children,
   needsOnboarding = false,
+  disabled = false,
 }: {
   children: React.ReactNode;
   /** True for users who haven't finished the 20-question onboarding test.
    *  They must go through the guided tour (it onboards them via the bird),
    *  so the tour auto-starts even if a stale "complete" flag is present. */
   needsOnboarding?: boolean;
+  /** When true the tour never auto-starts. Used on the static mobile garden,
+   *  which has none of the pannable scene's spotlight targets. */
+  disabled?: boolean;
 }) {
   const [tutorialActive, setTutorialActive] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
@@ -63,6 +67,9 @@ export function TutorialProvider({
   //     the tour because it's how they complete the 20-question test, so it
   //     starts even if a stale "complete" flag is present from another session.
   useEffect(() => {
+    setReady(true);
+    if (disabled) return; // static mobile garden — no spotlight targets
+
     let done = false;
     try {
       done = localStorage.getItem(STORAGE_KEY) === "true";
@@ -70,7 +77,6 @@ export function TutorialProvider({
       // localStorage unavailable (SSR / privacy mode) — treat as not done
     }
 
-    setReady(true);
     if (done && !needsOnboarding) return;
 
     const t = setTimeout(() => {
@@ -78,7 +84,7 @@ export function TutorialProvider({
       setTutorialActive(true);
     }, FIRST_LOGIN_DELAY_MS);
     return () => clearTimeout(t);
-  }, [needsOnboarding]);
+  }, [needsOnboarding, disabled]);
 
   const advanceStep = useCallback(() => {
     setCurrentStep((s) => Math.min(s + 1, TOTAL_STEPS - 1));

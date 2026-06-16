@@ -7,7 +7,7 @@ interface LeafMarkProps {
   word?: string;
 }
 
-export function LeafMark({ showWord = true, word = "Bordoo" }: LeafMarkProps) {
+export function LeafMark({ showWord = true, word = "Бордоо" }: LeafMarkProps) {
   return (
     <span className="mark">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">

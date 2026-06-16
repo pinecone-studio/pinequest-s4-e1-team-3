@@ -40,7 +40,7 @@ function PasswordField({
   const [peek, setPeek] = useState(false);
   return (
     <div className="field">
-      <label>Password</label>
+      <label>Нууц үг</label>
       <div className="input-wrap">
         <input
           type={peek ? "text" : "password"}
@@ -51,7 +51,7 @@ function PasswordField({
           autoComplete="current-password"
         />
         <button type="button" className="peek" onClick={() => setPeek((p) => !p)}>
-          {peek ? "hide" : "show"}
+          {peek ? "нуух" : "харах"}
         </button>
       </div>
     </div>
@@ -80,12 +80,12 @@ export default function SignInPage() {
     setError(""); setLoading(true);
     try {
       const { error: createError } = await signIn.create({ identifier: email, password });
-      if (createError) { setError((createError as any).message ?? "Invalid email or password"); return; }
+      if (createError) { setError((createError as any).message ?? "Имэйл эсвэл нууц үг буруу байна"); return; }
       const { error: finalizeError } = await signIn.finalize();
-      if (finalizeError) { setError((finalizeError as any).message ?? "Could not complete sign-in"); return; }
+      if (finalizeError) { setError((finalizeError as any).message ?? "Нэвтрэлтийг дуусгаж чадсангүй"); return; }
       window.location.href = "/garden";
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError("Алдаа гарлаа. Дахин оролдоно уу.");
     } finally {
       setLoading(false);
     }
@@ -100,10 +100,10 @@ export default function SignInPage() {
         strategy: "reset_password_email_code",
         identifier: email,
       });
-      if (err) { setError(err.message ?? "Could not send reset email"); return; }
+      if (err) { setError(err.message ?? "Сэргээх имэйл илгээж чадсангүй"); return; }
       setResetSent(true);
     } catch {
-      setError("Could not send reset email. Please try again.");
+      setError("Сэргээх имэйл илгээж чадсангүй. Дахин оролдоно уу.");
     } finally {
       setLoading(false);
     }
@@ -116,7 +116,7 @@ export default function SignInPage() {
       redirectUrl: "/garden",
       redirectCallbackUrl: window.location.origin + "/sso-callback",
     });
-    if (error) setError((error as any).message ?? "OAuth sign-in failed. Please try again.");
+    if (error) setError((error as any).message ?? "Нэвтрэхэд алдаа гарлаа. Дахин оролдоно уу.");
   }
 
   return (
@@ -130,8 +130,8 @@ export default function SignInPage() {
           <Petals level="alive" />
           <div className="auth-art-brand"><LeafMark /></div>
           <div className="auth-art-quote">
-            <p>&ldquo;Almost everything will work again if you unplug it for a few minutes — including you.&rdquo;</p>
-            <div className="by">A small reminder · Anne Lamott</div>
+            <p>&ldquo;Хэдхэн минут залгуураас нь салгахад бараг бүх зүйл дахин ажилладаг — чи ч бас.&rdquo;</p>
+            <div className="by">Бяцхан сануулга · Анна Ламотт</div>
           </div>
         </div>
 
@@ -139,17 +139,17 @@ export default function SignInPage() {
         <div className="auth-panel">
           <div className="auth-panel-top">
             <a className="auth-back" href="/" style={{ textDecoration: "none" }}>
-              <span className="arr">←</span> Back to garden
+              <span className="arr">←</span> Цэцэрлэг рүү буцах
             </a>
             {mode === "login" && (
               <span className="auth-top-alt">
-                New to Bordoo?{" "}
-                <button onClick={() => router.push("/sign-up")}>sign up</button>
+                Шинэ хэрэглэгч үү?{" "}
+                <button onClick={() => router.push("/sign-up")}>бүртгүүлэх</button>
               </span>
             )}
             {mode === "forgot" && (
               <span className="auth-top-alt">
-                <button onClick={() => setMode("login")}>back to log in</button>
+                <button onClick={() => setMode("login")}>нэвтрэх рүү буцах</button>
               </span>
             )}
           </div>
@@ -157,26 +157,26 @@ export default function SignInPage() {
           <div className="auth-form-wrap">
             <div className="auth-card">
               {!isLoaded && (
-                <p style={{ color: "var(--ink-soft)", fontSize: 15 }}>Loading…</p>
+                <p style={{ color: "var(--ink-soft)", fontSize: 15 }}>Ачаалж байна…</p>
               )}
 
               {isLoaded && mode === "login" && (
                 <>
                   <div className="auth-head">
-                    <span className="eyebrow">Welcome back</span>
-                    <h2>The garden has missed you</h2>
-                    <p>Pick up gently where you left off. Everything you shared is right where you left it.</p>
+                    <span className="eyebrow">Эргэн тавтай морил</span>
+                    <h2>Цэцэрлэгээ борд</h2>
+                    <p>Тарьсан цэцэг бүхэн чинь байрандаа хэвээр.</p>
                   </div>
 
                   <div className="social-row">
                     <button className="social-btn" type="button" onClick={() => handleOAuth("oauth_google")}>
-                      <GoogleGlyph /> Continue with Google
+                      <GoogleGlyph /> Google-ээр үргэлжлүүлэх
                     </button>
                     <button className="social-btn" type="button" onClick={() => handleOAuth("oauth_apple")}>
-                      <AppleGlyph /> Continue with Apple
+                      <AppleGlyph /> Apple-ээр үргэлжлүүлэх
                     </button>
                   </div>
-                  <div className="divider">or with email</div>
+                  <div className="divider">эсвэл имэйлээр</div>
 
                   <button
                     type="button"
@@ -194,13 +194,13 @@ export default function SignInPage() {
                       fontFamily: "inherit",
                     }}
                   >
-                    🌿 Fill demo account
+                    🌿 Туршилтын бүртгэл бөглөх
                   </button>
 
                   <form onSubmit={handleLogin}>
                     {error && <p style={{ color: "var(--blossom)", fontSize: 14, marginBottom: 12 }}>{error}</p>}
                     <div className="field">
-                      <label>Email</label>
+                      <label>Имэйл</label>
                       <div className="input-wrap">
                         <input
                           type="email"
@@ -212,18 +212,18 @@ export default function SignInPage() {
                         />
                       </div>
                     </div>
-                    <PasswordField value={password} onChange={setPassword} placeholder="Your password" />
+                    <PasswordField value={password} onChange={setPassword} placeholder="Нууц үгээ" />
                     <div className="form-meta">
                       <label className="remember">
                         <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-                        <span className="box" />Keep me here
+                        <span className="box" />Намайг сануулах
                       </label>
                       <button type="button" className="link-forgot" onClick={() => setMode("forgot")}>
-                        Forgot password?
+                        Нууц үгээ мартсан уу?
                       </button>
                     </div>
                     <button className={`btn block lg auth-submit${loading ? " busy" : ""}`} type="submit" disabled={loading}>
-                      {loading ? "Tending your garden…" : "Return to my garden"}
+                      {loading ? "Нэвтэрж байна" : "Нэвтрэх"}
                     </button>
                   </form>
                 </>
@@ -232,14 +232,14 @@ export default function SignInPage() {
               {isLoaded && mode === "forgot" && !resetSent && (
                 <>
                   <div className="auth-head">
-                    <span className="eyebrow">No worries</span>
-                    <h2>Find your way back</h2>
-                    <p>Tell us the email tied to your garden and we&apos;ll send a gentle link to set a new password.</p>
+                    <span className="eyebrow">Санаа зоволтгүй</span>
+                    <h2>Буцах замаа ол</h2>
+                    <p>Цэцэрлэгтэйгээ холбоотой имэйлээ хэлээрэй, бид шинэ нууц үг тохируулах дөлгөөн холбоос илгээнэ.</p>
                   </div>
                   <form onSubmit={handleForgot}>
                     {error && <p style={{ color: "var(--blossom)", fontSize: 14, marginBottom: 12 }}>{error}</p>}
                     <div className="field">
-                      <label>Email</label>
+                      <label>Имэйл</label>
                       <div className="input-wrap">
                         <input
                           type="email"
@@ -252,12 +252,12 @@ export default function SignInPage() {
                       </div>
                     </div>
                     <button className={`btn block lg auth-submit${loading ? " busy" : ""}`} type="submit" disabled={loading}>
-                      {loading ? "Sending…" : "Send the link"}
+                      {loading ? "Илгээж байна…" : "Холбоос илгээх"}
                     </button>
                   </form>
                   <p className="auth-fine">
-                    Remembered it?{" "}
-                    <button className="link-forgot" onClick={() => setMode("login")}>Back to log in</button>
+                    Санаж байна уу?{" "}
+                    <button className="link-forgot" onClick={() => setMode("login")}>Нэвтрэх рүү буцах</button>
                   </p>
                 </>
               )}
@@ -270,14 +270,14 @@ export default function SignInPage() {
                       <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" strokeWidth="1.7" />
                     </svg>
                   </div>
-                  <h2>Check your inbox</h2>
-                  <p>We&apos;ve sent a gentle reset link to <span className="em">{email}</span>. It&apos;s good for the next hour. Take your time.</p>
+                  <h2>Имэйлээ шалгаарай</h2>
+                  <p>Сэргээх дөлгөөн холбоосыг <span className="em">{email}</span> рүү илгээлээ. Энэ нь 1 цагийн турш хүчинтэй. Яаралгүй.</p>
                   <div style={{ marginTop: 28 }}>
-                    <button className="btn" onClick={() => setMode("login")}>Back to log in</button>
+                    <button className="btn" onClick={() => setMode("login")}>Нэвтрэх рүү буцах</button>
                   </div>
                   <p style={{ marginTop: 18, fontSize: 14 }}>
-                    Didn&apos;t arrive?{" "}
-                    <button className="link-forgot" onClick={() => setResetSent(false)}>Try another email</button>
+                    Ирсэнгүй юу?{" "}
+                    <button className="link-forgot" onClick={() => setResetSent(false)}>Өөр имэйл оролдох</button>
                   </p>
                 </div>
               )}

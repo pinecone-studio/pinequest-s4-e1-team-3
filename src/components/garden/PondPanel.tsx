@@ -185,6 +185,7 @@ export function PondPanel({ onClose }: { onClose: () => void }) {
           fill
           priority
           sizes="100vw"
+          className="pond-banner-img"
           style={{ objectFit: "contain" }}
         />
         <div className="garden-scene-panel-scrim" />

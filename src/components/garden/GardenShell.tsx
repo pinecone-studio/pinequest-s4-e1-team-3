@@ -19,6 +19,8 @@ import { useUser } from "@clerk/nextjs";
 import { GardenTopNav } from "./GardenTopNav";
 import { GardenScene } from "./GardenScene";
 import { MobileTabBar } from "./MobileTabBar";
+import { MobileGardenStatic } from "./MobileGardenStatic";
+import { GardenCritters } from "./GardenCritters";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { PondPanel } from "./PondPanel";
 import { DeskChatPanel } from "./DeskChatPanel";
@@ -60,11 +62,15 @@ export function GardenShell({
   userName: string;
   needsOnboarding?: boolean;
 }) {
+  const isMobile = useIsMobile();
   return (
-    <TutorialProvider needsOnboarding={needsOnboarding}>
+    // Mobile uses the static framed garden, which has none of the pannable
+    // tour's spotlight targets — so disable the auto-starting tutorial there.
+    <TutorialProvider needsOnboarding={needsOnboarding} disabled={isMobile}>
       <GardenShellContent
         userName={userName}
         needsOnboarding={needsOnboarding}
+        isMobile={isMobile}
       />
     </TutorialProvider>
   );
@@ -74,9 +80,11 @@ export function GardenShell({
 function GardenShellContent({
   userName,
   needsOnboarding,
+  isMobile,
 }: {
   userName: string;
   needsOnboarding: boolean;
+  isMobile: boolean;
 }) {
   const [panel, setPanel] = useState<PanelKey>("garden");
   const [nightMode, setNightMode] = useState(false);
@@ -86,7 +94,6 @@ function GardenShellContent({
   // Forecast dropdown (MoodPill) open — the replay-tutorial button lifts above
   // the dropdown while it's open so the two don't overlap (bottom-left stack).
   const [moodOpen, setMoodOpen] = useState(false);
-  const isMobile = useIsMobile();
   const [selectedFlowerId, setSelectedFlowerId] = useState<
     string | undefined
   >();
@@ -282,32 +289,47 @@ function GardenShellContent({
 
   return (
     <div className="garden-root" data-tutorial-step={tutorialStep}>
-      <GardenScene
-        onOpenWorkshop={openWorkshop}
-        onOpenTaskTree={openMemoryTree}
-        onOpenPond={openPond}
-        onOpenFlowerChat={openFlowerChat}
-        userName={userName}
-        nightMode={nightMode}
-        // Tutorial: highlight the newly-planted flower in the garden
-        tutorialFlowerId={
-          tutorialActive && curTarget === "flower-planted"
-            ? selectedFlowerId
-            : undefined
-        }
-        // Tutorial: pan the garden so the planted flower is centered
-        centerFlowerId={
-          tutorialActive && curTarget === "flower-planted"
-            ? selectedFlowerId
-            : undefined
-        }
-        // Tutorial: pan to the active garden landmark (greenhouse / tree / pond)
-        centerWorldXPct={
-          tutorialActive && curTarget ? TUTORIAL_PAN_PCT[curTarget] : undefined
-        }
-        // Tutorial: refetch flowers after planting while in tutorial mode
-        refetchKey={gardenRefetch}
-      />
+      {isMobile ? (
+        // Mobile: a static framed garden (portrait painting), not the
+        // pannable world. Navigation is the bottom tab bar.
+        <MobileGardenStatic
+          onOpenWorkshop={openWorkshop}
+          onOpenTaskTree={openMemoryTree}
+          onOpenPond={openPond}
+          onOpenFlowerChat={openFlowerChat}
+          nightMode={nightMode}
+          refetchKey={gardenRefetch}
+        />
+      ) : (
+        <GardenScene
+          onOpenWorkshop={openWorkshop}
+          onOpenTaskTree={openMemoryTree}
+          onOpenPond={openPond}
+          onOpenFlowerChat={openFlowerChat}
+          userName={userName}
+          nightMode={nightMode}
+          // Tutorial: highlight the newly-planted flower in the garden
+          tutorialFlowerId={
+            tutorialActive && curTarget === "flower-planted"
+              ? selectedFlowerId
+              : undefined
+          }
+          // Tutorial: pan the garden so the planted flower is centered
+          centerFlowerId={
+            tutorialActive && curTarget === "flower-planted"
+              ? selectedFlowerId
+              : undefined
+          }
+          // Tutorial: pan to the active garden landmark (greenhouse / tree / pond)
+          centerWorldXPct={
+            tutorialActive && curTarget
+              ? TUTORIAL_PAN_PCT[curTarget]
+              : undefined
+          }
+          // Tutorial: refetch flowers after planting while in tutorial mode
+          refetchKey={gardenRefetch}
+        />
+      )}
       <GardenTopNav
         active={panel}
         onSelect={handleNavSelect}
@@ -378,8 +400,14 @@ function GardenShellContent({
         <MobileTabBar active={panel} onSelect={setPanel} />
       )}
 
-      <WeeklyCheckInBird needsOnboarding={needsOnboarding} />
-      <TutorialOverlay panel={panel} />
+      {/* Only on the garden view — otherwise the notification bird floats on
+          top of whichever full-screen panel is open. */}
+      {panel === "garden" && (
+        <WeeklyCheckInBird needsOnboarding={needsOnboarding} />
+      )}
+      {/* Occasional critter scurrying through the foreground (garden view only) */}
+      {panel === "garden" && <GardenCritters />}
+      {!isMobile && <TutorialOverlay panel={panel} />}
     </div>
   );
 }

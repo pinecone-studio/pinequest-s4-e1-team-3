@@ -10,8 +10,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Эх сурвалж · Bordoo",
-  description: "Bordoo-н баталгаажуулсан судалгаанууд.",
+  title: "Эх сурвалж · Бордоо",
+  description: "Бордоо-н баталгаажуулсан судалгаанууд.",
 };
 
 const REFERENCES: {
@@ -109,7 +109,7 @@ export default function ReferencesPage() {
           Судалгаанд тулгуурласан
         </h1>
         <p style={{ fontSize: 15, lineHeight: 1.65, color: inkSoft, margin: "0 0 40px", maxWidth: 580 }}>
-          Bordoo-н арга барил дараах хянан магадалсан судалгаануудад тулгуурладаг.
+          Бордоо-н арга барил дараах хянан магадалсан судалгаануудад тулгуурладаг.
         </p>
 
         <ol

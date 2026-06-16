@@ -1470,3 +1470,388 @@
     flex: 1 1 45%;
   }
 }
+
+/* ============================================
+   Phone layout (≤720px). The garden panels (Pond, Greenhouse/Workshop,
+   Botanist's Desk/Chat, Task Tree…) were sized as floating desktop cards,
+   which left them cramped with oversized headings on a phone. Here they
+   go (near) full-screen, the decorative sticky-note is dropped, headings
+   scale down, and content padding tightens so things can breathe.
+   ============================================ */
+@media (max-width: 720px) {
+  /* Panels fill the screen instead of a cramped floating card */
+  .garden-scene-panel {
+    width: 100vw;
+    height: 100dvh;
+    top: 0;
+    left: 0;
+    transform: none;
+    border-radius: 0;
+  }
+
+  .garden-scene-panel-back {
+    top: max(14px, env(safe-area-inset-top, 0px));
+    left: 14px;
+    gap: 12px;
+  }
+  .garden-scene-panel-back-btn {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    font-size: 17px;
+  }
+  /* the "huge text" — panel titles drop from 28px */
+  .garden-scene-panel-title {
+    font-size: 20px;
+  }
+  .garden-scene-panel-sub {
+    font-size: 11.5px;
+  }
+
+  /* decorative pinned note overlaps the title on a narrow screen — hide it */
+  .garden-scene-panel-note {
+    display: none;
+  }
+
+  .garden-scene-panel-caption {
+    left: 16px;
+    bottom: 22px;
+    max-width: 72vw;
+  }
+  .garden-scene-panel-caption h3 {
+    font-size: 18px;
+  }
+  .garden-scene-panel-caption p {
+    font-size: 12px;
+  }
+
+  /* content sheet: taller, less side padding so rows aren't pinched */
+  .garden-scene-panel-sheet {
+    max-height: 66%;
+    padding: 54px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+  .garden-row {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  /* ---- Botanist's Desk / Chat ----
+     Drop the outer 18px padding and fill the screen, otherwise a 100dvh
+     frame inside a padded container overflows and clips the header. */
+  .desk-chat {
+    padding: 0;
+  }
+  .desk-chat-frame {
+    height: 100%;
+    max-width: none;
+    margin: 0;
+    border-radius: 0;
+  }
+  /* give the conversation the larger share on a phone. min-height:0 lets the
+     message list scroll inside its column instead of growing the column past
+     the frame (which pushed the chat header off the top of the screen). */
+  .desk-chat-left {
+    flex: 1 1 60%;
+    min-height: 0;
+  }
+  .desk-chat-right {
+    flex: 1 1 40%;
+    min-height: 0;
+  }
+  .dc-head {
+    padding-top: max(16px, env(safe-area-inset-top, 0px));
+  }
+  .dc-head-text h2 {
+    font-size: 19px;
+  }
+  .dc-desk-head {
+    top: max(16px, env(safe-area-inset-top, 0px));
+    left: 16px;
+    gap: 12px;
+  }
+  .dc-desk-head h2 {
+    font-size: 20px;
+  }
+  .dc-back,
+  .dc-avatar,
+  .dc-leaf {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+    font-size: 16px;
+  }
+
+  /* Pond keeps `contain` (so the whole pond shows), but the transparent
+     letterbox bands used to reveal the garden behind it, making it look like
+     a floating card. A solid panel background fills those bands instead.
+     Panels that use `cover` fill the frame, so this is only visible on Pond. */
+  .garden-scene-panel {
+    background: var(--g-forest);
+  }
+
+  /* ---- Greenhouse mobile list (replaces the fixed-position pots) ---- */
+  .wp-mobile-list {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    max-height: 64%;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 40px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(
+      180deg,
+      rgba(247, 241, 228, 0) 0%,
+      rgba(247, 241, 228, 0.92) 20%,
+      var(--g-ivory) 100%
+    );
+  }
+  .wp-mobile-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1.5px solid rgba(0, 0, 0, 0.06);
+    border-radius: 15px;
+    padding: 10px 13px;
+    box-shadow: 0 6px 16px rgba(40, 34, 18, 0.12);
+    transition: transform 0.1s ease;
+  }
+  .wp-mobile-card:active {
+    transform: scale(0.99);
+  }
+  .wp-mobile-art {
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .wp-mobile-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .wp-mobile-name {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--g-ink);
+    line-height: 1.2;
+  }
+  .wp-mobile-domain {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .wp-mobile-desc {
+    font-size: 11.5px;
+    color: var(--g-ink-soft);
+    margin-top: 2px;
+    line-height: 1.35;
+  }
+  .wp-mobile-plant {
+    flex: 0 0 auto;
+    font-size: 24px;
+    font-weight: 300;
+    color: var(--g-moss);
+    line-height: 1;
+  }
+}
+
+/* ============================================
+   Bird notifications (Шувуудын мэдэгдэл)
+   A clean, scene-free panel: a soft pastel gradient header over a light
+   sheet of gradient-tinted message cards. No garden photo behind it — the
+   colour comes from each message's own accent so the list reads quietly.
+   ============================================ */
+.bird-msg-panel {
+  position: absolute;
+  z-index: 40;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(460px, 92vw);
+  max-height: min(640px, 88vh);
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #fffdf8;
+  box-shadow: 0 40px 110px rgba(28, 22, 12, 0.45);
+  animation: garden-panel-pop 0.22s ease;
+  will-change: transform, opacity;
+}
+
+.bird-msg-header {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 26px 26px 22px;
+  text-align: center;
+  color: #4a3b52;
+  background: linear-gradient(
+    135deg,
+    #c9b8e6 0%,
+    #d9aecb 42%,
+    #e9c79a 100%
+  );
+}
+.bird-msg-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+  color: #4a3b52;
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(6px);
+  transition: background 0.15s ease;
+}
+.bird-msg-close:hover {
+  background: rgba(255, 255, 255, 0.7);
+}
+.bird-msg-header-icon {
+  font-size: 30px;
+  line-height: 1;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 3px 8px rgba(74, 59, 82, 0.25));
+}
+.bird-msg-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 25px;
+  font-weight: 600;
+  margin: 0;
+  color: #3c2f48;
+}
+.bird-msg-subtitle {
+  font-size: 12.5px;
+  margin: 4px 0 0;
+  color: rgba(60, 47, 72, 0.72);
+}
+
+.bird-msg-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 18px 18px 22px;
+  background: linear-gradient(180deg, #fffdf9 0%, #faf6f2 100%);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.bird-msg-list::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.bird-msg-card {
+  position: relative;
+  display: flex;
+  gap: 13px;
+  align-items: flex-start;
+  padding: 14px 16px 14px 20px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  overflow: hidden;
+}
+.bird-msg-accent {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  border-radius: 16px 0 0 16px;
+}
+.bird-msg-icon {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  line-height: 1;
+  box-shadow: 0 6px 16px rgba(40, 34, 18, 0.18);
+}
+.bird-msg-body {
+  flex: 1;
+  min-width: 0;
+}
+.bird-msg-card-title {
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--g-ink);
+  margin: 0 0 3px;
+  line-height: 1.35;
+}
+.bird-msg-card-text {
+  font-size: 13px;
+  color: var(--g-ink-soft);
+  line-height: 1.55;
+  margin: 0;
+}
+.bird-msg-time {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.bird-msg-state,
+.bird-msg-hint {
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--g-ink-soft);
+  padding: 14px 8px 6px;
+  margin: 0;
+}
+.bird-msg-hint {
+  font-style: italic;
+}
+.bird-msg-error {
+  font-size: 12px;
+  color: #c0392b;
+  padding: 8px 12px;
+  background: rgba(192, 57, 43, 0.08);
+  border-radius: 10px;
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .bird-msg-panel {
+    width: 100vw;
+    max-height: none;
+    height: 100dvh;
+    top: 0;
+    left: 0;
+    transform: none;
+    border-radius: 0;
+  }
+  .bird-msg-header {
+    padding-top: max(26px, calc(env(safe-area-inset-top, 0px) + 16px));
+  }
+  .bird-msg-list {
+    padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  }
+}

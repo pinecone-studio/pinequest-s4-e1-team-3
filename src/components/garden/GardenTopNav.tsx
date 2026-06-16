@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
+import { AmbientSound } from "./AmbientSound";
 import type { PanelKey } from "./GardenShell";
 
 type NavItem = {
@@ -66,7 +67,7 @@ export function GardenTopNav({
         <span className="garden-brand-mark" aria-hidden>
           ⚘
         </span>
-        Bordoo
+        Бордоо
       </span>
 
       <nav className="garden-nav">
@@ -87,6 +88,8 @@ export function GardenTopNav({
       <span className="garden-topbar-spacer" />
 
       <div className="garden-topbar-right">
+        <AmbientSound />
+
         {onReplayTutorial && (
           <button
             type="button"
