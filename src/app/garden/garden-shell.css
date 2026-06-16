@@ -405,11 +405,14 @@
    expands to reveal its label and is washed with its category colour
    (set inline). This reads as a soft, coloured set instead of five
    identical grey pills — and stays compact on small screens. */
+/* Each chip shows the actual flower for its EQ area (so you can tell them
+   apart at a glance) with the text label hidden; the active chip expands to
+   reveal its label and is tinted with its category colour. */
 .garden-filter-pill {
   display: inline-flex;
   align-items: center;
   gap: 0;
-  padding: 8px;
+  padding: 5px;
   border-radius: 999px;
   font-size: 12.5px;
   font-weight: 700;
@@ -422,17 +425,40 @@
   background: rgba(58, 58, 44, 0.06);
 }
 .garden-filter-pill.active {
-  padding: 8px 14px 8px 9px;
+  padding: 5px 14px 5px 6px;
   color: var(--g-ink);
 }
+.garden-filter-flower {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.garden-filter-flower img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  /* a faint outline + soft shadow so the lighter blooms (lavender, iris,
+     sunflower) keep their edges against the cream bar */
+  filter: drop-shadow(0 0 0.6px rgba(40, 34, 18, 0.5))
+    drop-shadow(0 1px 2px rgba(40, 34, 18, 0.28));
+}
+/* lavender / iris / sunflower read smaller than daisy & rose — size them up */
+.garden-filter-flower[data-cat="self-regulation"] img,
+.garden-filter-flower[data-cat="empathy"] img,
+.garden-filter-flower[data-cat="motivation"] img {
+  width: 38px;
+  height: 38px;
+}
 .garden-filter-dot {
-  width: 11px;
-  height: 11px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  flex: 0 0 11px;
   box-shadow: 0 1px 3px rgba(40, 34, 18, 0.25);
 }
-/* Label is hidden (zero-width) until its chip is active, then slides open. */
+/* Label hidden until its chip is active, then slides open. */
 .garden-filter-label {
   max-width: 0;
   margin-left: 0;
@@ -678,6 +704,178 @@
   .garden-hint {
     bottom: 200px;
   }
+}
+
+/* ============================================
+   Static mobile garden (MobileGardenStatic) — the portrait painting shown
+   as a fixed framed scene instead of the pannable world. Flowers (FlowerSprite)
+   and the bottom controls (.garden-bottom-row, reused) sit on top.
+   ============================================ */
+.mgs-root {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  background: var(--g-forest);
+  overflow: hidden;
+}
+.mgs-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  /* Match the vibrancy of the horizontal desktop garden (which gets the same
+     saturate/contrast boost in GardenScene's day preset) so the two read as
+     one world. Night mode overrides this below. */
+  filter: saturate(1.5) contrast(1.1) brightness(1.03);
+}
+.mgs-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(35, 39, 27, 0.14) 0%,
+    rgba(35, 39, 27, 0) 26%,
+    rgba(35, 39, 27, 0) 60%,
+    rgba(35, 39, 27, 0.42) 100%
+  );
+}
+.mgs-root.night .mgs-bg {
+  filter: brightness(0.5) saturate(0.6) hue-rotate(215deg);
+  transition: filter 1.2s ease;
+}
+
+/* Tappable landmark regions over the painting (positions approximate the
+   portrait art — tune to the final image). */
+.mgs-hotspot {
+  position: absolute;
+  z-index: 3;
+  background: transparent;
+  border: none;
+  border-radius: 44% 44% 40% 40%;
+  cursor: pointer;
+}
+.mgs-hotspot:active,
+.mgs-hotspot:focus-visible {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 246, 214, 0.18),
+    transparent 70%
+  );
+  outline: none;
+}
+.mgs-tree {
+  left: 11%;
+  top: 22%;
+  width: 42%;
+  height: 30%;
+}
+.mgs-greenhouse {
+  left: 60%;
+  top: 20%;
+  width: 36%;
+  height: 22%;
+}
+.mgs-pond {
+  left: 39%;
+  top: 51%;
+  width: 40%;
+  height: 17%;
+}
+
+/* ---- ambient critter: darts across the foreground and off into the bushes,
+   fading at both ends so it appears/vanishes near the edge greenery ---- */
+@keyframes garden-critter-ltr {
+  0%   { transform: translateX(-14vw); opacity: 0; }
+  12%  { opacity: 0.82; }
+  86%  { opacity: 0.82; }
+  100% { transform: translateX(110vw); opacity: 0; }
+}
+@keyframes garden-critter-rtl {
+  0%   { transform: translateX(110vw) scaleX(-1); opacity: 0; }
+  12%  { opacity: 0.82; }
+  86%  { opacity: 0.82; }
+  100% { transform: translateX(-14vw) scaleX(-1); opacity: 0; }
+}
+
+/* ---- static mobile garden: ambient life ---- */
+.mgs-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  overflow: hidden;
+}
+.mgs-leaf {
+  position: absolute;
+  top: -4%;
+  opacity: 0;
+  border-radius: 50% 50% 30% 70% / 50% 50% 60% 40%;
+  animation: petal-drift var(--ldur, 18s) linear var(--ldelay, 0s) infinite;
+}
+
+/* Moon + cool moonlight wash — night only */
+.mgs-moon {
+  position: absolute;
+  top: 6%;
+  right: 13%;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  z-index: 1;
+  background: radial-gradient(circle at 38% 34%, #fdf6d8, #e9e2bf 58%, #d2ccaa);
+  box-shadow: 0 0 38px 12px rgba(220, 228, 255, 0.4),
+    0 0 110px 40px rgba(180, 200, 255, 0.18);
+  animation: mgs-moon-glow 6s ease-in-out infinite;
+}
+.mgs-moonlight {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 70% 42% at 80% 10%,
+    rgba(190, 210, 255, 0.22),
+    transparent 62%
+  );
+}
+@keyframes mgs-moon-glow {
+  0%, 100% { box-shadow: 0 0 38px 12px rgba(220, 228, 255, 0.4), 0 0 110px 40px rgba(180, 200, 255, 0.18); }
+  50%      { box-shadow: 0 0 46px 16px rgba(225, 232, 255, 0.5), 0 0 130px 48px rgba(185, 205, 255, 0.24); }
+}
+
+/* CSS fireflies — visible, warm, gently drifting & twinkling (night only) */
+.mgs-fireflies {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+}
+.mgs-firefly {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff3a6;
+  box-shadow: 0 0 8px 2px rgba(255, 238, 150, 0.85),
+    0 0 14px 4px rgba(255, 220, 120, 0.4);
+  animation: mgs-firefly-drift var(--fdur, 7s) ease-in-out var(--fdelay, 0s)
+      infinite,
+    mgs-firefly-twinkle var(--tdur, 2.6s) ease-in-out var(--fdelay, 0s) infinite;
+}
+@keyframes mgs-firefly-twinkle {
+  0%, 100% { opacity: 0.12; }
+  50%      { opacity: 0.95; }
+}
+@keyframes mgs-firefly-drift {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(10px, -14px); }
+  50%  { transform: translate(-7px, -22px); }
+  75%  { transform: translate(-13px, -9px); }
+  100% { transform: translate(0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mgs-leaf, .mgs-firefly, .mgs-moon { animation: none; }
+  .mgs-firefly { opacity: 0.7; }
+  .mgs-leaf { opacity: 0; }
 }
 
 /* ---- mobile bottom tab bar (rendered by MobileTabBar) ---- */

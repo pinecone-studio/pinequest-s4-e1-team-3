@@ -32,11 +32,14 @@ export function PanelShell({
   children,
   headerExtra,
   overlay,
+  panelClassName,
 }: {
   title: string;
   subtitle?: string;
   /** Path to the full-bleed painted scene for this panel (e.g. "/garden/pond-zoomed.png") */
   banner: string;
+  /** Extra class on the panel root, for per-panel styling (e.g. a blurred backdrop). */
+  panelClassName?: string;
   /** Short pinned-note caption shown like a tucked-away note over the scene */
   note?: string;
   onClose: () => void;
@@ -53,7 +56,7 @@ export function PanelShell({
   return (
     <>
       <div className="garden-scene-panel-backdrop" onClick={onClose} aria-hidden />
-      <div className="garden-scene-panel" role="dialog" aria-label={title}>
+      <div className={"garden-scene-panel" + (panelClassName ? " " + panelClassName : "")} role="dialog" aria-label={title}>
       <Image src={banner} alt="" fill priority sizes="(max-width: 900px) 100vw, 880px" style={{ objectFit: "cover" }} />
       <div className="garden-scene-panel-scrim" />
 

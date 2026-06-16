@@ -11,7 +11,6 @@
 "use client";
 
 import { useFetchJson } from "@/hooks/useFetchJson";
-import { PanelShell } from "./PanelShell";
 
 type EQArea =
   | "SELF_AWARENESS"
@@ -165,16 +164,44 @@ export function GrowthPathPanel({ onClose }: { onClose: () => void }) {
   const icon = data ? FLOWER_ICON[data.focusFlowerKey] ?? "🌱" : "🌱";
 
   return (
-    <PanelShell
-      title="Энэ долоо хоногийн өсөлтийн зам"
-      subtitle="Чамд тохирсон, зөөлөн чиглэл"
-      banner="/garden/garden-bg.png"
-      onClose={onClose}
-      loading={loading}
-      error={error}
-    >
-      {data && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+    <>
+      <div
+        className="garden-scene-panel-backdrop"
+        onClick={onClose}
+        aria-hidden
+      />
+      <div
+        className="bird-msg-panel"
+        role="dialog"
+        aria-label="Энэ долоо хоногийн өсөлтийн зам"
+      >
+        {/* Gradient header tinted toward the focus area's color */}
+        <header
+          className="bird-msg-header"
+          style={{
+            background: `linear-gradient(135deg, ${color}d9 0%, ${color}99 52%, #e9c79a 100%)`,
+          }}
+        >
+          <button
+            type="button"
+            className="bird-msg-close"
+            onClick={onClose}
+            aria-label="Хаах"
+          >
+            ×
+          </button>
+          <div className="bird-msg-header-icon" aria-hidden>
+            🕊️
+          </div>
+          <h2 className="bird-msg-title">Энэ долоо хоногийн төлөвлөгөө</h2>
+        </header>
+
+        <div className="bird-msg-list">
+          {loading && <p className="bird-msg-state">Ачаалж байна…</p>}
+          {error && <p className="bird-msg-error">{error}</p>}
+
+          {data && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
           {/* Focus hero */}
           <div style={{ display: "flex", gap: 13, alignItems: "center" }}>
             <span
@@ -293,9 +320,11 @@ export function GrowthPathPanel({ onClose }: { onClose: () => void }) {
           >
             {data.message}
           </p>
+            </div>
+          )}
         </div>
-      )}
-    </PanelShell>
+      </div>
+    </>
   );
 }
 

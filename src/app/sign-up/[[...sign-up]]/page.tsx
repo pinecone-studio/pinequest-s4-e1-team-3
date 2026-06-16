@@ -58,19 +58,19 @@ export default function SignUpPage() {
 
   const pw = form.password;
   const st = strength(pw);
-  const stLabels = ["", "a sprout", "taking root", "growing well", "in full bloom"];
+  const stLabels = ["", "соёолж байна", "үндэслэж байна", "сайн ургаж байна", "бүрэн дэлгэрсэн"];
 
   function clearErrors() { setEmailError(""); setPasswordError(""); setGeneralError(""); }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   function routeError(err: any) {
     const code: string = err?.code ?? err?.errors?.[0]?.code ?? "";
-    const message: string = err?.longMessage ?? err?.message ?? err?.errors?.[0]?.longMessage ?? err?.errors?.[0]?.message ?? "Something went wrong";
+    const message: string = err?.longMessage ?? err?.message ?? err?.errors?.[0]?.longMessage ?? err?.errors?.[0]?.message ?? "Алдаа гарлаа";
     const lower = message.toLowerCase();
     if (code.startsWith("form_password") || code === "form_param_pwned") {
       setPasswordError(message);
     } else if (code === "form_identifier_exists" || lower.includes("taken") || lower.includes("already exists")) {
-      setEmailError("An account with this email already exists. Try signing in instead.");
+      setEmailError("Энэ имэйлээр бүртгэл аль хэдийн байна. Нэвтэрч үзээрэй.");
     } else if (code.includes("email") || code.includes("identifier")) {
       setEmailError(message);
     } else {
@@ -87,7 +87,7 @@ export default function SignUpPage() {
     ) {
       sentRef.current = true;
       signUp.verifications.sendEmailCode().then(({ error }: { error: { message?: string } | null }) => {
-        if (error) { setGeneralError(error.message ?? "Failed to send code"); sentRef.current = false; return; }
+        if (error) { setGeneralError(error.message ?? "Код илгээж чадсангүй"); sentRef.current = false; return; }
         setVerifyEmail(signUp.emailAddress ?? "");
         setStep("verify");
       });
@@ -96,17 +96,17 @@ export default function SignUpPage() {
 
   async function handleSignUp(e: React.FormEvent) {
     e.preventDefault();
-    if (!signUp) { setGeneralError("Please wait for authentication to load."); return; }
+    if (!signUp) { setGeneralError("Баталгаажуулалт ачаалж дуустал хүлээнэ үү."); return; }
     clearErrors(); setLoading(true);
     try {
       const { error: createError } = await signUp.create({ emailAddress: form.email, password: form.password });
       if (createError) { routeError(createError); return; }
       if (signUp.missingFields?.includes("password")) {
-        setPasswordError("Password is not strong enough. Use uppercase letters, numbers, and symbols.");
+        setPasswordError("Нууц үг хангалттай хүчтэй биш байна. Том үсэг, тоо, тэмдэгт ашиглаарай.");
         return;
       }
       const { error: sendError } = await signUp.verifications.sendEmailCode();
-      if (sendError) { setGeneralError(sendError.message ?? "Failed to send verification email"); return; }
+      if (sendError) { setGeneralError(sendError.message ?? "Баталгаажуулах имэйл илгээж чадсангүй"); return; }
       setVerifyEmail(form.email || signUp.emailAddress || "");
       setStep("verify");
     } catch (err) {
@@ -122,9 +122,9 @@ export default function SignUpPage() {
     setCodeError(""); setGeneralError(""); setLoading(true);
     try {
       const { error: verifyError } = await signUp.verifications.verifyEmailCode({ code });
-      if (verifyError) { setCodeError(verifyError.message ?? "Invalid code"); return; }
+      if (verifyError) { setCodeError(verifyError.message ?? "Код буруу байна"); return; }
       const { error: finalizeError } = await signUp.finalize();
-      if (finalizeError) { setGeneralError((finalizeError as any).message ?? "Failed to complete sign-up"); return; }
+      if (finalizeError) { setGeneralError((finalizeError as any).message ?? "Бүртгэлийг дуусгаж чадсангүй"); return; }
       await fetch("/api/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -142,7 +142,7 @@ export default function SignUpPage() {
     if (!signUp) return;
     setGeneralError("");
     const { error } = await signUp.verifications.sendEmailCode();
-    if (error) setGeneralError(error.message ?? "Could not resend code");
+    if (error) setGeneralError(error.message ?? "Кодыг дахин илгээж чадсангүй");
   }
 
   async function handleOAuth(provider: string) {
@@ -152,7 +152,7 @@ export default function SignUpPage() {
       redirectUrl: "/garden",
       redirectCallbackUrl: window.location.origin + "/sso-callback",
     });
-    if (error) setGeneralError((error as any).message ?? "OAuth sign-up failed. Please try again.");
+    if (error) setGeneralError((error as any).message ?? "Бүртгэхэд алдаа гарлаа. Дахин оролдоно уу.");
   }
 
   return (
@@ -166,8 +166,8 @@ export default function SignUpPage() {
           <Petals level="alive" />
           <div className="auth-art-brand"><LeafMark /></div>
           <div className="auth-art-quote">
-            <p>&ldquo;Almost everything will work again if you unplug it for a few minutes — including you.&rdquo;</p>
-            <div className="by">A small reminder · Anne Lamott</div>
+            <p>&ldquo;Хэдхэн минут залгуураас нь салгахад бараг бүх зүйл дахин ажилладаг — чи ч бас.&rdquo;</p>
+            <div className="by">Бяцхан сануулга · Анна Ламотт</div>
           </div>
         </div>
 
@@ -175,49 +175,49 @@ export default function SignUpPage() {
         <div className="auth-panel">
           <div className="auth-panel-top">
             <a className="auth-back" href="/" style={{ textDecoration: "none" }}>
-              <span className="arr">←</span> Back to garden
+              <span className="arr">←</span> Цэцэрлэг рүү буцах
             </a>
             <span className="auth-top-alt">
-              Already growing?{" "}
-              <button onClick={() => router.push("/sign-in")}>log in</button>
+              Аль хэдийн ургаж байна уу?{" "}
+              <button onClick={() => router.push("/sign-in")}>нэвтрэх</button>
             </span>
           </div>
 
           <div className="auth-form-wrap">
             <div className="auth-card">
-              {!isLoaded && <p style={{ color: "var(--ink-soft)", fontSize: 15 }}>Loading…</p>}
+              {!isLoaded && <p style={{ color: "var(--ink-soft)", fontSize: 15 }}>Ачаалж байна…</p>}
 
               {isLoaded && step === "form" && (
                 <>
                   <div className="auth-head">
-                    <span className="eyebrow">New here</span>
-                    <h2>Plant your first seed</h2>
-                    <p>A quiet place that&apos;s entirely yours. Begin in less than a minute — leave whenever you like.</p>
+                    <span className="eyebrow">Шинэ хүн үү</span>
+                    <h2>Эхний үрээ тариарай</h2>
+                    <p>Бүхэлдээ чинийх тайван орон зай. Нэг минутын дотор эхэл — хүссэн үедээ гарч болно.</p>
                   </div>
 
                   <div className="social-row">
                     <button className="social-btn" type="button" onClick={() => handleOAuth("oauth_google")}>
-                      <GoogleGlyph /> Continue with Google
+                      <GoogleGlyph /> Google-ээр үргэлжлүүлэх
                     </button>
                     <button className="social-btn" type="button" onClick={() => handleOAuth("oauth_apple")}>
-                      <AppleGlyph /> Continue with Apple
+                      <AppleGlyph /> Apple-ээр үргэлжлүүлэх
                     </button>
                   </div>
-                  <div className="divider">or with email</div>
+                  <div className="divider">эсвэл имэйлээр</div>
 
                   <form onSubmit={handleSignUp}>
                     {generalError && <p style={{ color: "var(--blossom)", fontSize: 14, marginBottom: 12 }}>{generalError}</p>}
 
                     <div className="field">
-                      <label>What shall we call you?</label>
+                      <label>Таныг хэн гэж дуудах вэ?</label>
                       <div className="input-wrap">
-                        <input type="text" placeholder="First name" value={form.name}
+                        <input type="text" placeholder="Нэр" value={form.name}
                           onChange={(e) => set("name", e.target.value)} autoComplete="given-name" />
                       </div>
                     </div>
 
                     <div className="field">
-                      <label>Email</label>
+                      <label>Имэйл</label>
                       <div className="input-wrap">
                         <input type="email" placeholder="you@example.com" value={form.email}
                           onChange={(e) => { set("email", e.target.value); setEmailError(""); }}
@@ -228,15 +228,15 @@ export default function SignUpPage() {
                     </div>
 
                     <div className="field">
-                      <label>Password</label>
+                      <label>Нууц үг</label>
                       <div className="input-wrap">
                         <input type={peek ? "text" : "password"} className="has-icon"
-                          placeholder="Choose something kind to remember" value={form.password}
+                          placeholder="Санахад эвтэйхэн нэгийг сонгоорой" value={form.password}
                           onChange={(e) => { set("password", e.target.value); setPasswordError(""); }}
                           autoComplete="new-password" required minLength={8}
                           style={passwordError ? { borderColor: "var(--blossom)" } : {}} />
                         <button type="button" className="peek" onClick={() => setPeek((p) => !p)}>
-                          {peek ? "hide" : "show"}
+                          {peek ? "нуух" : "харах"}
                         </button>
                       </div>
                       {passwordError && <div className="hint" style={{ color: "var(--blossom)" }}>{passwordError}</div>}
@@ -254,22 +254,22 @@ export default function SignUpPage() {
 
                     <div className="field-row">
                       <div className="field">
-                        <label>Birthday</label>
+                        <label>Төрсөн өдөр</label>
                         <div className="input-wrap">
                           <input type="date" value={form.birthday}
                             onChange={(e) => set("birthday", e.target.value)} required />
                         </div>
                       </div>
                       <div className="field">
-                        <label>Gender</label>
+                        <label>Хүйс</label>
                         <div className="input-wrap">
                           <select value={form.gender} onChange={(e) => set("gender", e.target.value)} required
                             style={{ width: "100%", padding: ".82em 1em", fontFamily: "var(--font-body)", fontSize: 16, color: "var(--ink)", background: "var(--cream)", border: "1px solid var(--line)", borderRadius: "var(--r-sm)" }}>
-                            <option value="">Select…</option>
-                            <option value="male">Male</option>
-                            <option value="female">Female</option>
-                            <option value="non-binary">Non-binary</option>
-                            <option value="prefer-not-to-say">Prefer not to say</option>
+                            <option value="">Сонгох…</option>
+                            <option value="male">Эрэгтэй</option>
+                            <option value="female">Эмэгтэй</option>
+                            <option value="non-binary">Бинар бус</option>
+                            <option value="prefer-not-to-say">Хэлэхийг хүсэхгүй</option>
                           </select>
                         </div>
                       </div>
@@ -278,15 +278,15 @@ export default function SignUpPage() {
                     <div id="clerk-captcha" />
 
                     <button className={`btn block lg auth-submit${loading ? " busy" : ""}`} type="submit" disabled={loading}>
-                      {loading ? "Tending your garden…" : "Create my garden"}
+                      {loading ? "Цэцэрлэгийг чинь арчилж байна…" : "Цэцэрлэгээ үүсгэх"}
                     </button>
                   </form>
 
                   <p className="auth-fine">
-                    By planting a seed you agree to our{" "}
-                    <a href="#" onClick={(e) => e.preventDefault()}>Terms</a> &amp;{" "}
-                    <a href="#" onClick={(e) => e.preventDefault()}>Privacy promise</a>.
-                    Bordoo is a companion, not a clinic.
+                    Үр тарьснаар та манай{" "}
+                    <a href="#" onClick={(e) => e.preventDefault()}>Үйлчилгээний нөхцөл</a> ба{" "}
+                    <a href="#" onClick={(e) => e.preventDefault()}>Нууцлалын амлалтыг</a> зөвшөөрнө.
+                    Бордоо бол хамтрагч, эмнэлэг биш.
                   </p>
                 </>
               )}
@@ -294,18 +294,18 @@ export default function SignUpPage() {
               {isLoaded && step === "verify" && (
                 <div>
                   <div className="auth-head">
-                    <span className="eyebrow">Almost there</span>
-                    <h2>Check your inbox</h2>
+                    <span className="eyebrow">Бараг боллоо</span>
+                    <h2>Имэйлээ шалгаарай</h2>
                     <p>
-                      We sent a 6-digit code to{" "}
-                      <span style={{ color: "var(--ink)", fontWeight: 500 }}>{verifyEmail}</span>.
-                      Enter it below to confirm your garden.
+                      Бид{" "}
+                      <span style={{ color: "var(--ink)", fontWeight: 500 }}>{verifyEmail}</span> рүү
+                      6 оронтой код илгээлээ. Цэцэрлэгээ баталгаажуулахын тулд доор оруулаарай.
                     </p>
                   </div>
                   <form onSubmit={handleVerify}>
                     {generalError && <p style={{ color: "var(--blossom)", fontSize: 14, marginBottom: 12 }}>{generalError}</p>}
                     <div className="field">
-                      <label>Verification code</label>
+                      <label>Баталгаажуулах код</label>
                       <div className="input-wrap">
                         <input type="text" placeholder="000000" value={code}
                           onChange={(e) => setCode(e.target.value)}
@@ -315,12 +315,12 @@ export default function SignUpPage() {
                       {codeError && <div className="hint" style={{ color: "var(--blossom)" }}>{codeError}</div>}
                     </div>
                     <button className={`btn block lg auth-submit${loading ? " busy" : ""}`} type="submit" disabled={loading}>
-                      {loading ? "Verifying…" : "Confirm my garden"}
+                      {loading ? "Шалгаж байна…" : "Цэцэрлэгээ баталгаажуулах"}
                     </button>
                   </form>
                   <p className="auth-fine">
-                    Didn&apos;t receive it?{" "}
-                    <button className="link-forgot" onClick={resendCode}>Resend code</button>
+                    Ирсэнгүй юу?{" "}
+                    <button className="link-forgot" onClick={resendCode}>Кодыг дахин илгээх</button>
                   </p>
                 </div>
               )}

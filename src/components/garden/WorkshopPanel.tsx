@@ -12,6 +12,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useFetchJson } from "@/hooks/useFetchJson";
+import { useIsMobile } from "@/hooks/useIsMobile";
 import { SPECIES_NAME_MN, SPECIES_DESC_MN } from "./speciesText";
 import type { Species } from "./types";
 
@@ -57,6 +58,7 @@ export function WorkshopPanel({
   onPlanted: (flowerId?: string, conversationId?: string) => void;
 }) {
   const { data: species, loading } = useFetchJson<Species[]>("/api/species");
+  const isMobile = useIsMobile();
   const [planting, setPlanting] = useState<string | null>(null);
   const [plantError, setPlantError] = useState("");
   const [hovered, setHovered] = useState<string | null>(null);
@@ -143,7 +145,65 @@ export function WorkshopPanel({
         </p>
       )}
 
-      {!loading && (species ?? [])
+      {/* Mobile: the five pots can't fit across a phone, so the picks become a
+          scrollable list of cards instead of fixed-position sprites. */}
+      {!loading && isMobile && (
+        <div className="wp-mobile-list">
+          {(species ?? [])
+            .slice()
+            .sort(
+              (a, b) =>
+                SPECIES_ORDER.indexOf(a.key) - SPECIES_ORDER.indexOf(b.key),
+            )
+            .map((s: Species) => {
+              const art = SPECIES_ART[s.key];
+              const domain = SPECIES_DOMAIN[s.key];
+              const nameMn = SPECIES_NAME_MN[s.key] ?? s.name;
+              const descMn = SPECIES_DESC_MN[s.key];
+              const isDisabled = !!planting;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  className="wp-mobile-card"
+                  disabled={isDisabled}
+                  onClick={() => plant(s)}
+                  style={{
+                    opacity: planting && planting !== s.id ? 0.5 : 1,
+                    borderColor: `${domain?.color ?? s.color}55`,
+                  }}
+                >
+                  <span className="wp-mobile-art" aria-hidden>
+                    {art && (
+                      <Image
+                        src={art}
+                        alt=""
+                        width={46}
+                        height={46}
+                        style={{ objectFit: "contain" }}
+                      />
+                    )}
+                  </span>
+                  <span className="wp-mobile-text">
+                    <span className="wp-mobile-name">{nameMn}</span>
+                    <span
+                      className="wp-mobile-domain"
+                      style={{ color: domain?.color ?? "var(--g-ink-soft)" }}
+                    >
+                      {domain?.label ?? "Дэмжигч"}
+                    </span>
+                    {descMn && <span className="wp-mobile-desc">{descMn}</span>}
+                  </span>
+                  <span className="wp-mobile-plant" aria-hidden>
+                    +
+                  </span>
+                </button>
+              );
+            })}
+        </div>
+      )}
+
+      {!loading && !isMobile && (species ?? [])
         .slice()
         .sort((a, b) => SPECIES_ORDER.indexOf(a.key) - SPECIES_ORDER.indexOf(b.key))
         .map((s: Species, i: number) => {
@@ -223,7 +283,7 @@ export function WorkshopPanel({
               const nameMn = SPECIES_NAME_MN[s.key] ?? s.name;
               const descMn = SPECIES_DESC_MN[s.key];
               return (
-                <span style={{
+                <span className="wp-flower-label" style={{
                   position: "absolute",
                   bottom: "calc(100% + 4px)",
                   left: "50%",
@@ -241,8 +301,8 @@ export function WorkshopPanel({
                   border: `1.5px solid ${domain?.color ?? s.color}40`,
                   zIndex: 5,
                 }}>
-                  <span style={{ display: "block", fontFamily: "'Cormorant Garamond', Georgia, serif", fontWeight: 600, fontSize: 15, color: "var(--g-ink)", lineHeight: 1.15 }}>{nameMn}</span>
-                  <span style={{ display: "block", fontSize: 9.5, fontWeight: 700, letterSpacing: "0.05em", textTransform: "uppercase", color: domain?.color ?? "var(--g-ink-soft)", marginTop: 2 }}>
+                  <span className="wp-flower-name" style={{ display: "block", fontFamily: "'Cormorant Garamond', Georgia, serif", fontWeight: 600, fontSize: 15, color: "var(--g-ink)", lineHeight: 1.15 }}>{nameMn}</span>
+                  <span className="wp-flower-domain" style={{ display: "block", fontSize: 9.5, fontWeight: 700, letterSpacing: "0.05em", textTransform: "uppercase", color: domain?.color ?? "var(--g-ink-soft)", marginTop: 2 }}>
                     {domain?.label ?? "Дэмжигч"}
                   </span>
                   {isHovered && !isDisabled && descMn && (

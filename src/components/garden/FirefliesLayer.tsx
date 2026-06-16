@@ -27,21 +27,21 @@ const OPTIONS: ISourceOptions = {
   detectRetina: true,
   fpsLimit: 60,
   particles: {
-    number: { value: 18 },
-    color: { value: "#ffffa0" },
+    number: { value: 30 },
+    color: { value: "#fff2a0" },
     opacity: {
-      value: { min: 0.1, max: 0.7 },
-      animation: { enable: true, speed: 0.6, sync: false },
+      value: { min: 0.25, max: 0.95 },
+      animation: { enable: true, speed: 0.8, sync: false },
     },
-    size: { value: { min: 1.5, max: 3 } },
+    size: { value: { min: 2, max: 4.5 } },
     move: {
       enable: true,
-      speed: 0.6,
+      speed: 0.7,
       direction: "none",
       random: true,
       outModes: { default: "bounce" },
     },
-    shadow: { enable: true, color: "#ffffa0", blur: 8 },
+    shadow: { enable: true, color: "#fff2a0", blur: 14 },
   },
 };
 

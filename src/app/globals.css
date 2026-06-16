@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@300;400;500;700;800&display=swap");
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -89,6 +91,13 @@
   }
   html {
     @apply font-sans;
+  }
+  /* Site-wide font: M PLUS Rounded 1c. !important so it overrides the many
+     inline `fontFamily` (Cormorant Garamond / Mulish) styles too. */
+  *,
+  *::before,
+  *::after {
+    font-family: "M PLUS Rounded 1c", system-ui, sans-serif !important;
   }
   /* Custom garden-trowel cursor everywhere. The hotspot (6 4) sits near the
      blade tip; if /garden/cursor.png is missing the browser falls back to the

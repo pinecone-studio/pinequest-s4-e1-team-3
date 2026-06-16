@@ -44,13 +44,13 @@ const SPECIES_CATEGORY: Record<string, string> = {
   rose: "social-skills",
 };
 
-const FILTERS: { key: string; label: string; color?: string }[] = [
+const FILTERS: { key: string; label: string; color?: string; art?: string }[] = [
   { key: "all", label: "Бүгд" },
-  { key: "self-awareness", label: "Өөрийгөө таних", color: "#d8c27a" },
-  { key: "self-regulation", label: "Өөрийгөө зохицуулах", color: "#b6a8cf" },
-  { key: "motivation", label: "Урам зориг", color: "#F9A825" },
-  { key: "empathy", label: "Бусдыг ойлгох", color: "#9b8ec4" },
-  { key: "social-skills", label: "Бусадтай харилцах", color: "#cf8aa0" },
+  { key: "self-awareness", label: "Өөрийгөө таних", color: "#d8c27a", art: "/garden/daisy.png" },
+  { key: "self-regulation", label: "Өөрийгөө зохицуулах", color: "#b6a8cf", art: "/garden/lavender.png" },
+  { key: "motivation", label: "Урам зориг", color: "#F9A825", art: "/garden/sunflower.png" },
+  { key: "empathy", label: "Бусдыг ойлгох", color: "#9b8ec4", art: "/garden/Iris.png" },
+  { key: "social-skills", label: "Бусадтай харилцах", color: "#cf8aa0", art: "/garden/rose.png" },
 ];
 
 const TIME_PRESETS = [
@@ -58,7 +58,11 @@ const TIME_PRESETS = [
     key: "golden",
     label: "Алтан цаг",
     icon: "☀️",
-    filter: "none",
+    // Day mode: push the muted/hazy source art toward the vibrant, crisper
+    // palette of the mobile portrait painting — more saturation + contrast to
+    // cut the haze, kept just shy of looking artificial. Applied only to the
+    // background layer; flower sprites are separate and keep their own tones.
+    filter: "saturate(1.55) contrast(1.12) brightness(1.02)",
     tint: "transparent",
   },
   {
@@ -263,6 +267,10 @@ const DRIFTERS = [
     dx: "55px",
     rot: "390deg",
   },
+  { left: "9%",  color: "#cf8aa0", w: 6, h: 10, angle: -14, dur: "20s", delay: "-4s",  dx: "62px",  rot: "330deg" },
+  { left: "34%", color: "#d8c27a", w: 5, h: 9,  angle: 18,  dur: "16s", delay: "-12s", dx: "-50px", rot: "300deg" },
+  { left: "61%", color: "#9aa87f", w: 7, h: 12, angle: -8,  dur: "22s", delay: "-6s",  dx: "48px",  rot: "360deg" },
+  { left: "88%", color: "#b6a8cf", w: 5, h: 9,  angle: 22,  dur: "18s", delay: "-10s", dx: "-58px", rot: "280deg" },
 ];
 
 const EASE = 0.1; // how fast cur chases target (lower = floatier)
@@ -793,10 +801,22 @@ export function GardenScene({
                 }
                 onClick={() => setActiveFilter(f.key)}
               >
-                <span
-                  className="garden-filter-dot"
-                  style={{ background: dotColor }}
-                />
+                <span className="garden-filter-flower" data-cat={f.key} aria-hidden>
+                  {f.art ? (
+                    <Image
+                      src={f.art}
+                      alt=""
+                      width={26}
+                      height={26}
+                      style={{ objectFit: "contain" }}
+                    />
+                  ) : (
+                    <span
+                      className="garden-filter-dot"
+                      style={{ background: dotColor }}
+                    />
+                  )}
+                </span>
                 <span className="garden-filter-label">{f.label}</span>
               </button>
             );
