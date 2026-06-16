@@ -132,11 +132,19 @@ export function DeskChatPanel({
   >(null);
   // Which conversation to show — overrideConvId when the user jumps to a
   // historic one from the History panel, otherwise the active flower's conv.
+  // overrideSpecies carries that conversation's flower so the header shows the
+  // right companion (not the most-recently-opened flower).
   const [overrideConvId, setOverrideConvId] = useState<string | null>(null);
+  const [overrideSpecies, setOverrideSpecies] = useState<{
+    key: string;
+    name: string;
+    color: string;
+  } | null>(null);
 
   const conversationId =
     overrideConvId ?? activeFlower?.conversationId ?? createdConversationId;
-  const species = activeFlower?.species;
+  const species =
+    (overrideConvId ? overrideSpecies : null) ?? activeFlower?.species;
   const topic = species ? (TOPIC_BY_SPECIES[species.key] ?? "Дэмжигч") : "";
   // The companion is the flower itself — show its (Mongolian) species name +
   // what it represents (its EQ domain), not a fixed assistant name.
@@ -561,6 +569,7 @@ export function DeskChatPanel({
 
   function switchToConversation(conv: ConvItem) {
     setOverrideConvId(conv.id);
+    setOverrideSpecies(conv.flower.species);
     setMessages([]);
     setShowHistory(false);
   }
